@@ -1,4 +1,4 @@
-import Encabezado from '../components/Encabezado'
+import Encabezado from '../../components/Encabezado/Encabezado'
 
 // Panel principal (Figma: "Panel principal"). Por ahora solo el armazón: aquí irán los indicadores.
 export default function Inicio() {

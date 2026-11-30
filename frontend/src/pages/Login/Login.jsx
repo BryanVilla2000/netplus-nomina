@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { describirError } from '../api/cliente'
-import { useAuth } from '../auth/AuthContext'
+import { describirError } from '../../api/cliente'
+import { useAuth } from '../../auth/AuthContext'
 
-import imgLogoNettplus from '../assets/img/Logo-Nettplus.png'
+import imgLogoNettplus from '../../assets/img/Logo-Nettplus.png'
 import './Login.css'
 
 function PanelDeMarca() {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api/cliente'
-import Encabezado from '../components/Encabezado'
+import { api } from '../../api/cliente'
+import Encabezado from '../../components/Encabezado/Encabezado'
 import './ReporteDiario.css'
 
 function ayer() {
@@ -149,9 +149,7 @@ export default function ReporteDiario() {
         <div className="card panel-tarjeta">
           <div className="card-body p-4">
             <h2 className="h5 fw-bold mb-1">Asistencia del día</h2>
-            <p className="text-secondary small">
-              Los atrasos, horas extra y vacaciones se calcularán cuando estén los turnos, feriados y permisos.
-            </p>
+            
 
             {error && (
               <div className="alert alert-danger" role="alert">

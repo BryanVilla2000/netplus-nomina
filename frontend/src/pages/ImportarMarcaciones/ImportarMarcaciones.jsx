@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { api } from '../api/cliente'
-import Encabezado from '../components/Encabezado'
+import { api } from '../../api/cliente'
+import Encabezado from '../../components/Encabezado/Encabezado'
+import { useImportaciones } from './useImportaciones'
+import BitacoraImportaciones, { EstadoCarga } from './BitacoraImportaciones'
 
 const MAX_MB = 30
 
@@ -10,6 +12,7 @@ export default function ImportarMarcaciones() {
   const [arrastrando, setArrastrando] = useState(false)
   const [error, setError] = useState('')
   const [resultado, setResultado] = useState(null)
+  const { importaciones, recargar } = useImportaciones()
 
   function elegir(nuevo) {
     setResultado(null)
@@ -47,6 +50,7 @@ export default function ImportarMarcaciones() {
       const { data } = await api.post('/marcaciones/importar', datos, { timeout: 5 * 60 * 1000 })
       setResultado(data.resultado)
       setArchivo(null)
+      recargar()
     } catch (e) {
       setError(e.response?.data?.mensaje ?? 'No se pudo conectar con el servidor')
     } finally {
@@ -65,12 +69,13 @@ export default function ImportarMarcaciones() {
         subtitulo="Sube el reporte de marcaciones exportado desde Z-BioTime"
       />
       <section className="app__contenido">
+        <EstadoCarga importaciones={importaciones} />
+
         <div className="card panel-tarjeta">
           <div className="card-body p-4">
             <label
-              className={`d-block text-center border border-2 rounded-3 p-5 ${
-                arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-              }`}
+              className={`d-block text-center border border-2 rounded-3 p-5 ${arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
+                }`}
               style={{ borderStyle: 'dashed', cursor: 'pointer' }}
               onDragOver={(e) => {
                 e.preventDefault()
@@ -140,6 +145,8 @@ export default function ImportarMarcaciones() {
             </div>
           </div>
         </div>
+
+        <BitacoraImportaciones importaciones={importaciones} />
       </section>
     </>
   )

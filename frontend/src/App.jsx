@@ -1,14 +1,15 @@
 import { Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { IrAlInicio, RutaProtegida, SoloInvitados } from './auth/Rutas'
-import Layout from './components/Layout'
-import { RUTAS_PENDIENTES } from './components/menu'
-import Consolidado from './pages/Consolidado'
-import EnConstruccion from './pages/EnConstruccion'
-import ReporteDiario from './pages/ReporteDiario'
-import Inicio from './pages/Inicio'
-import Login from './pages/Login'
-import ImportarMarcaciones from './pages/ImportarMarcaciones'
+import Layout from './components/Layout/Layout'
+import { RUTAS_PENDIENTES } from './components/MenuLateral/menu'
+import Consolidado from './pages/Consolidado/Consolidado'
+import EnConstruccion from './pages/EnConstruccion/EnConstruccion'
+import ReporteDiario from './pages/ReporteDiario/ReporteDiario'
+import Inicio from './pages/Inicio/Inicio'
+import Login from './pages/Login/Login'
+import ImportarMarcaciones from './pages/ImportarMarcaciones/ImportarMarcaciones'
+import PermisosHorasExtra from './pages/PermisosHorasExtra/PermisosHorasExtra'
 
 export default function App() {
   return (
@@ -55,6 +56,15 @@ export default function App() {
             element={
               <RutaProtegida permiso="importar">
                 <ImportarMarcaciones />
+              </RutaProtegida>
+            }
+          />
+          {/* Importar permisos: solo RRHH / DO */}
+          <Route
+            path="/importar/permisos"
+            element={
+              <RutaProtegida permiso="importar">
+                <PermisosHorasExtra />
               </RutaProtegida>
             }
           />

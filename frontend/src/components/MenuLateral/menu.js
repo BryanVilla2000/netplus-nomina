@@ -27,7 +27,7 @@ export function filtrarMenu(menu, puede) {
     .filter((item) => (item.hijos ? item.hijos.length > 0 : puede(item.permiso)))
 }
 
-const IMPLEMENTADAS = ['/', '/consolidado', '/importar/marcaciones', '/reportes/diario']
+const IMPLEMENTADAS = ['/', '/consolidado', '/importar/marcaciones', '/reportes/diario', '/importar/permisos']
 export const RUTAS_PENDIENTES = MENU.flatMap((item) => item.hijos ?? [item]).filter(
   (item) => !IMPLEMENTADAS.includes(item.ruta),
 )
