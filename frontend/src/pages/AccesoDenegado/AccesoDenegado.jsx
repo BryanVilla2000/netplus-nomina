@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
-import { rutaInicial } from '../auth/rutaInicial'
-import Encabezado from '../components/Encabezado'
+import { useAuth } from '../../auth/AuthContext'
+import { rutaInicial } from '../../auth/rutaInicial'
+import Encabezado from '../../components/Encabezado/Encabezado'
 
 export default function AccesoDenegado() {
   const { puede } = useAuth()

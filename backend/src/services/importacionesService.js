@@ -2,7 +2,7 @@
 async function crearImportacion(trx, datos) {
   const [importacion] = await trx('importaciones')
     .insert({
-      tipo: 'marcaciones',
+      tipo: datos.tipo ?? 'marcaciones',
       nombre_archivo: datos.nombreArchivo,
       hash_archivo: datos.hashArchivo,
       estado: 'procesando',

@@ -1,4 +1,4 @@
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '../../auth/AuthContext'
 
 function iniciales(nombre) {
   const palabras = nombre.trim().split(/\s+/)

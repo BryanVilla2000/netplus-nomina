@@ -67,7 +67,7 @@ async function leerExcel(rutaArchivo) {
 
   if (!filaEncabezados) {
     throw new ErrorNegocio(
-      `No se encontraron los encabezados en las primeras ${MAX_FILAS_BUSQUEDA} filas. Columnas faltantes: ${columnasFaltantes.join(', ')}`,
+      `No se encontraron los encabezados en las primeras filas. Columnas faltantes: ${columnasFaltantes.join(', ')}`,
       400,
       'COLUMNAS_FALTANTES'
     );

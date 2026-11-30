@@ -14,6 +14,7 @@ const validarArchivo = require('../middleware/validarArchivo');
 
 const router = express.Router();
 
+const { listarImportaciones } = require('../controllers/importacionesController');
 router.post(
   '/importar',
   requiereSesion,
@@ -22,4 +23,10 @@ router.post(
   importarMarcaciones
 );
 
+router.get(
+  '/importaciones',
+  requiereSesion,
+  requierePermiso('importar'),
+  listarImportaciones
+);
 module.exports = router;

@@ -5,7 +5,6 @@ exports.up = (knex) =>
         codigo  VARCHAR(20) NOT NULL UNIQUE,
         nombre  VARCHAR(80) NOT NULL
     );
-
     CREATE TABLE usuarios (
         id          INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
         usuario     VARCHAR(50)  NOT NULL,
@@ -15,7 +14,6 @@ exports.up = (knex) =>
         activo      BOOLEAN      NOT NULL DEFAULT TRUE,
         creado_en   TIMESTAMPTZ  NOT NULL DEFAULT now()
     );
-
     CREATE UNIQUE INDEX usuarios_usuario_uq ON usuarios (lower(usuario));
   `);
 

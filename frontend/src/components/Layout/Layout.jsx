@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
-import MenuLateral from './MenuLateral'
+import MenuLateral from '../MenuLateral/MenuLateral'
 import './Layout.css'
 
 export default function Layout() {

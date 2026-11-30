@@ -1,0 +1,65 @@
+.bi-estado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid #e3e3f0;
+  border-radius: 12px;
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.bi-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #9aa0b4;
+}
+.bi-punto.ok { background: #4cc23c; }
+.bi-punto.aviso { background: #f0b400; }
+.bi-estado strong { color: #1c1a3a; }
+.bi-detalle { color: #6b6b8a; font-size: 0.875rem; }
+
+.bi-tarjeta {
+  background: #fff;
+  border: 1px solid #e3e3f0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+}
+.bi-titulo { font-size: 1.1rem; font-weight: 700; color: #1c1a3a; margin: 0; }
+.bi-subtitulo { color: #6b6b8a; font-size: 0.875rem; margin: 0.15rem 0 1rem; }
+.bi-scroll { overflow-x: auto; }
+
+.bi-tabla { width: 100%; border-collapse: collapse; }
+.bi-tabla th {
+  background: #f1f1f8;
+  color: #6b6b8a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  white-space: nowrap;
+}
+.bi-tabla td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #eeeef6;
+  color: #1c1a3a;
+  white-space: nowrap;
+}
+.bi-fecha { color: #2a1a7e; font-weight: 600; }
+.bi-vacio { text-align: center; color: #6b6b8a; }
+
+.bi-chip {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.bi-chip.ok { background: #4cc23c; color: #fff; }
+.bi-chip.aviso { background: #f6d44a; color: #3a2e00; }
+.bi-chip.info { background: #dcd8f5; color: #2a1a7e; }
+.bi-chip.error { background: #e5484d; color: #fff; }

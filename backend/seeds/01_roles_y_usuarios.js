@@ -8,7 +8,7 @@ const ROLES = [
 
 const USUARIOS = [
   {
-    usuario: 'Recursos humano',
+    usuario: 'RecursosHumano',
     nombre: 'Recursos Humanos',
     rol: 'rrhh',
     variableClave: 'SEED_PASSWORD_RRHH',
@@ -37,8 +37,8 @@ exports.seed = async (knex) => {
     }
 
     const existente = await knex('usuarios')
-      .whereRaw('lower(usuario) = ?', [u.usuario])
-      .toLowerCase();
+      .whereRaw('lower(usuario) = ?', [u.usuario.toLowerCase()])
+      .first();
 
     const clave_hash = await bcrypt.hash(clave, 12);
 

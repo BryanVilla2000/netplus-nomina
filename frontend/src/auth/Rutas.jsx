@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
-import AccesoDenegado from '../pages/AccesoDenegado'
+import AccesoDenegado from '../pages/AccesoDenegado/AccesoDenegado'
 import { useAuth } from './AuthContext'
 import { rutaInicial } from './rutaInicial'
 

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
-import { rutaInicial } from '../auth/rutaInicial'
+import { useAuth } from '../../auth/AuthContext'
+import { rutaInicial } from '../../auth/rutaInicial'
 import { MENU, SUBTITULO_ROL, filtrarMenu } from './menu'
-import imgLogoNettplus from '../assets/img/Logo-Nettplus.png'
+import imgLogoNettplus from '../../assets/img/Logo-Nettplus.png'
 
 const claseEnlace = ({ isActive }) =>
   `menu__enlace d-flex align-items-center gap-2${isActive ? ' menu__enlace--activo' : ''}`
