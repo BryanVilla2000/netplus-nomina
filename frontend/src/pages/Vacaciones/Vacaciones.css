@@ -1,0 +1,57 @@
+.va-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.va-filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.va-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #d9d9e8;
+  border-radius: 999px;
+  background: #fff;
+  color: #1c1a3a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.va-filtro.activo { background: #233a84; border-color: #233a84; color: #fff; }
+.va-cuenta {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #e9e9f4;
+  color: #233a84;
+  font-size: 0.75rem;
+  text-align: center;
+}
+.va-filtro.activo .va-cuenta { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.va-buscar { max-width: 280px; }
+
+.va-tabla th {
+  background: #f1f1f8;
+  color: #6b6b8a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.va-tabla td { color: #1c1a3a; white-space: nowrap; }
+.va-nombre { font-weight: 600; }
+.va-vacio { text-align: center; color: #6b6b8a; padding: 1.5rem 1rem !important; }
+
+.va-chip {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.va-chip.en_curso { background: #4cc23c; color: #fff; }
+.va-chip.proxima { background: #e5ecff; color: #233a84; }
+.va-chip.pasada { background: #e3e3f0; color: #6b6b8a; }
