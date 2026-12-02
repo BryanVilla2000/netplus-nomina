@@ -10,6 +10,7 @@ const { noEncontrado, manejadorErrores } = require('./middleware/errores');
 const feriadosRutas = require('./routes/feriados');
 const horasExtraRutas = require('./routes/horasExtra');
 const vacacionesRutas = require('./routes/vacaciones');
+const panelRutas = require('./routes/panel');
 
 
 
@@ -28,6 +29,7 @@ app.use('/api/permisos', permisosRutas);
 app.use('/api/feriados', feriadosRutas);
 app.use('/api/horas-extra', horasExtraRutas);
 app.use('/api/vacaciones', vacacionesRutas);
+app.use('/api/panel', panelRutas);
 
 
 
