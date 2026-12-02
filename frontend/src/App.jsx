@@ -12,6 +12,8 @@ import ImportarMarcaciones from './pages/ImportarMarcaciones/ImportarMarcaciones
 import PermisosHorasExtra from './pages/PermisosHorasExtra/PermisosHorasExtra'
 import Feriados from './pages/Feriados/Feriados'
 import Vacaciones from './pages/Vacaciones/Vacaciones'
+import ReporteEmpleados from './pages/ReporteEmpleados/ReporteEmpleados'
+
 
 
 
@@ -100,7 +102,14 @@ export default function App() {
               </RutaProtegida>
             }
           />
-
+          <Route
+            path="/reportes/empleados"
+            element={
+              <RutaProtegida permiso="ver_panel">
+                <ReporteEmpleados />
+              </RutaProtegida>
+            }
+          />
 
           <Route path="*" element={<IrAlInicio />} />
         </Route>
