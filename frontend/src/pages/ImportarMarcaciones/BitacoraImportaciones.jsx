@@ -6,6 +6,7 @@ const ZONA = 'America/Guayaquil'
 const TIPOS = {
   marcaciones: 'Marcaciones',
   permisos: 'Permisos y ausencias',
+  horas_extra: 'Horas extra',
 }
 
 const RESULTADO = {
@@ -23,6 +24,11 @@ const TEXTOS_CARGA = {
   permisos: {
     vacio: 'Sube el reporte de permisos y ausencias de Z-BioTime para empezar.',
     ultima: 'Última carga de permisos',
+    cola: '',
+  },
+  horas_extra: {
+    vacio: 'Sube el reporte de horas extra de Z-BioTime para empezar.',
+    ultima: 'Última carga de horas extra',
     cola: '',
   },
 }

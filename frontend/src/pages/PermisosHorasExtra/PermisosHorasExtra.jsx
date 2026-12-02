@@ -17,6 +17,7 @@ export default function PermisosHorasExtra() {
       />
       <section className="app__contenido">
         <EstadoCarga importaciones={importaciones} tipo="permisos" />
+        <EstadoCarga importaciones={importaciones} tipo="horas_extra" />
 
         <div className="row g-4">
           <div className="col-12 col-lg-6">
@@ -31,7 +32,8 @@ export default function PermisosHorasExtra() {
             <TarjetaCarga
               titulo="Horas extra"
               ayuda="Solicitudes con su estado de aprobación"
-              deshabilitada
+              ruta="/horas-extra/importar"
+              alTerminar={recargar}
             />
           </div>
         </div>
@@ -97,9 +99,8 @@ function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
     <div className="card panel-tarjeta h-100">
       <div className="card-body p-4">
         <label
-          className={`d-block text-center border border-2 rounded-3 p-4 ${
-            arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-          }`}
+          className={`d-block text-center border border-2 rounded-3 p-4 ${arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
+            }`}
           style={{
             borderStyle: 'dashed',
             cursor: deshabilitada ? 'not-allowed' : 'pointer',
