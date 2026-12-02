@@ -17,24 +17,29 @@ async function crearImportacion(trx, datos) {
 }
 
 async function finalizarImportacion(trx, datos) {
-  await trx('importaciones')
+  const actualizados = await trx('importaciones')
     .where({ id: datos.importacionId })
     .update({
       estado: datos.estado,
       registros_procesados: datos.registrosProcesados,
       registros_error: datos.registrosError,
       observaciones: datos.observaciones || null,
-      finalizado_en: trx.fn.now(),
     });
+
+  if (actualizados === 0) {
+    throw new Error(
+      `No existe la importación con ID ${datos.importacionId}`
+    );
+  }
 }
 
 async function registrarError(trx, datos) {
-  await trx('bitacora_importaciones').insert({
+  await trx('errores_importacion').insert({
     importacion_id: datos.importacionId,
-    numero_fila: datos.numeroFila,
+    numero_fila: datos.numeroFila ?? null,
     tipo: 'error',
     mensaje: datos.mensaje,
-    datos: datos.datos || null,
+    datos: datos.datos ?? null,
   });
 }
 
