@@ -10,6 +10,10 @@ import Inicio from './pages/Inicio/Inicio'
 import Login from './pages/Login/Login'
 import ImportarMarcaciones from './pages/ImportarMarcaciones/ImportarMarcaciones'
 import PermisosHorasExtra from './pages/PermisosHorasExtra/PermisosHorasExtra'
+import Feriados from './pages/Feriados/Feriados'
+import Vacaciones from './pages/Vacaciones/Vacaciones'
+
+
 
 export default function App() {
   return (
@@ -77,6 +81,27 @@ export default function App() {
               </RutaProtegida>
             }
           />
+          {/* Feriados  */}
+          <Route
+            path="/feriados"
+            element={
+              <RutaProtegida permiso="configurar">
+                <Feriados />
+              </RutaProtegida>
+            }
+          />
+
+          {/* Vacaciones por empleado: solo RRHH / DO */}
+          <Route
+            path="/reportes/vacaciones"
+            element={
+              <RutaProtegida permiso="ver_panel">
+                <Vacaciones />
+              </RutaProtegida>
+            }
+          />
+
+
           <Route path="*" element={<IrAlInicio />} />
         </Route>
       </Routes>
