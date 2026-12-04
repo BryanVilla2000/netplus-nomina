@@ -3,6 +3,8 @@ import { Outlet } from 'react-router-dom'
 import MenuLateral from '../MenuLateral/MenuLateral'
 import './Layout.css'
 
+const ANIO = new Date().getFullYear()
+
 export default function Layout() {
   const [menuAbierto, setMenuAbierto] = useState(false)
 
@@ -24,6 +26,10 @@ export default function Layout() {
           </button>
         </div>
         <Outlet />
+        <footer className="app__pie">
+          <span>NETTplus · Dashboard de Nómina</span>
+          <span>© {ANIO} Todos los derechos reservados</span>
+        </footer>
       </div>
     </div>
   )
