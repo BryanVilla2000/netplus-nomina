@@ -3,7 +3,7 @@ const db = require('../config/db');
 const ErrorNegocio = require('../utils/ErrorNegocio');
 
 const esquemaDiario = z.object({
-  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha debe tener el formato AAAA-MM-DD'),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha debe tener el formato AAAA-MM-DD').optional(),
   departamento: z.string().regex(/^\d+$/, 'Departamento inválido').optional(),
   buscar: z.string().trim().max(60).optional(),
 });
@@ -35,14 +35,42 @@ function filtrarEmpleados(consulta, { departamento, buscar }) {
 
 const RANGO_DEL_DIA = 'm.fecha_hora >= ?::date and m.fecha_hora < (?::date + 1)';
 
+async function ultimaFechaConMarcaciones() {
+  const fila = await db('marcaciones').max({ fecha: db.raw("fecha_hora::date") }).first();
+  const fecha = fila?.fecha;
+  if (!fecha) return null;
+  const { rows } = await db.raw('select to_char(?::date, ?) as texto', [fecha, 'YYYY-MM-DD']);
+  return rows[0].texto;
+}
+
+async function ayerEcuador() {
+  const { rows } = await db.raw(
+    "select to_char((now() at time zone 'America/Guayaquil')::date - 1, 'YYYY-MM-DD') as texto"
+  );
+  return rows[0].texto;
+}
+
+async function tipoDeDia(fecha) {
+  const { rows } = await db.raw('select extract(isodow from ?::date)::int as dia', [fecha]);
+  const feriado = await db('feriados')
+    .where('activo', true)
+    .whereRaw('coalesce(fecha_trasladada, fecha_original) = ?::date', [fecha])
+    .first('nombre');
+
+  if (feriado) return { tipo: 'feriado', detalle: feriado.nombre };
+  if (rows[0].dia >= 6) return { tipo: 'fin_semana', detalle: null };
+  return { tipo: 'laborable', detalle: null };
+}
+
 async function reporteDiario(req, res) {
   const datos = esquemaDiario.safeParse(req.query);
 
-  if (!datos.success || !fechaValida(datos.data.fecha)) {
+  if (!datos.success || (datos.data.fecha && !fechaValida(datos.data.fecha))) {
     throw new ErrorNegocio('Indica una fecha válida', 400, 'FECHA_INVALIDA');
   }
 
-  const { fecha } = datos.data;
+  const ultimaFecha = await ultimaFechaConMarcaciones();
+  const fecha = datos.data.fecha ?? ultimaFecha ?? (await ayerEcuador());
   const filtros = { departamento: datos.data.departamento, buscar: datos.data.buscar };
 
   const marcaciones = await db('marcaciones as m')
@@ -103,6 +131,21 @@ async function reporteDiario(req, res) {
     });
   }
 
+  const dia = await tipoDeDia(fecha);
+
+  const justificados = new Map();
+  const permisos = await db('permisos as p')
+    .join('tipos_permisos as t', 't.id', 'p.tipo_permiso_id')
+    .where('p.estado', 'aprobado')
+    .whereRaw('?::date between p.fecha_inicio and p.fecha_fin', [fecha])
+    .select('p.empleado_id', db.raw("lower(t.nombre) like 'vacaciones%' as es_vacaciones"));
+
+  for (const p of permisos) {
+    if (!justificados.has(p.empleado_id) || p.es_vacaciones) {
+      justificados.set(p.empleado_id, p.es_vacaciones ? 'vacaciones' : 'permiso');
+    }
+  }
+
   const hayDatos = await db('marcaciones as m').whereRaw(RANGO_DEL_DIA, [fecha, fecha]).first('m.id');
 
   const sinMarcacion = hayDatos
@@ -129,7 +172,8 @@ async function reporteDiario(req, res) {
       salida: null,
       minutosTrabajados: null,
       marcaciones: 0,
-      estado: 'sin_marcacion',
+      estado: dia.tipo !== 'laborable' ? dia.tipo : (justificados.get(e.empleado_id) ?? 'sin_marcacion'),
+      detalle: dia.tipo === 'feriado' ? dia.detalle : null,
     });
   }
 
@@ -137,13 +181,20 @@ async function reporteDiario(req, res) {
 
   const departamentos = await db('departamentos').select('id', 'nombre').orderBy('nombre');
 
+  const conMarcacion = filas.filter((f) => f.estado === 'presente' || f.estado === 'incompleta').length;
+  const posiblesFaltas = filas.filter((f) => f.estado === 'sin_marcacion').length;
+
   res.json({
     ok: true,
     fecha,
+    ultimaFecha,
+    hayMarcaciones: Boolean(hayDatos),
+    tipoDia: dia.tipo,
     resumen: {
-      conMarcacion: filas.filter((f) => f.estado !== 'sin_marcacion').length,
+      conMarcacion,
+      justificadas: filas.length - conMarcacion - posiblesFaltas,
+      sinMarcacion: posiblesFaltas,
       incompletas: filas.filter((f) => f.estado === 'incompleta').length,
-      sinMarcacion: filas.filter((f) => f.estado === 'sin_marcacion').length,
     },
     filas,
     departamentos,
