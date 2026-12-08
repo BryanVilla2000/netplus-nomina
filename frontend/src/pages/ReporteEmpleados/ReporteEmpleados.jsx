@@ -1,27 +1,7 @@
-import { useEffect, useState } from 'react'
-import { api } from '../../api/cliente'
 import Encabezado from '../../components/Encabezado/Encabezado'
+import useReporteEmpleados from '../../hooks/useReporteEmpleados'
+import { diaCorto, horasYMinutos } from '../../utils/fechas'
 import './ReporteEmpleados.css'
-
-const sinTildes = (texto) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-const dia = (texto) =>
-  new Date(`${texto}T00:00:00Z`)
-    .toLocaleDateString('es-EC', {
-      weekday: 'short',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    })
-    .replace(/\./g, '')
-
-const horas = (minutos) => {
-  if (minutos === null || minutos === undefined) return '—'
-  const h = Math.floor(minutos / 60)
-  const m = minutos % 60
-  return `${h} h ${String(m).padStart(2, '0')} min`
-}
 
 const ESTADOS = {
   completa: 'Completa',
@@ -29,80 +9,8 @@ const ESTADOS = {
   incompleta: 'Incompleta',
 }
 
-const mensajeDe = (error) =>
-  error.response?.data?.mensaje ?? 'No se pudo conectar con el servidor'
-
 export default function ReporteEmpleados() {
-  const [empleados, setEmpleados] = useState(null)
-  const [errorLista, setErrorLista] = useState('')
-  const [buscar, setBuscar] = useState('')
-  const [elegido, setElegido] = useState(null)
-  const [desde, setDesde] = useState('')
-  const [hasta, setHasta] = useState('')
-  const [pagina, setPagina] = useState(1)
-  const [resultado, setResultado] = useState(null)
-  const [errorDetalle, setErrorDetalle] = useState({ clave: '', texto: '' })
-
-  useEffect(() => {
-    let activo = true
-    api
-      .get('/reportes/empleados')
-      .then((r) => {
-        if (activo) setEmpleados(r.data.empleados)
-      })
-      .catch(() => {
-        if (activo) setErrorLista('No se pudo cargar la lista de colaboradores')
-      })
-    return () => {
-      activo = false
-    }
-  }, [])
-
-  const clave = elegido ? `${elegido}|${desde}|${hasta}|${pagina}` : ''
-
-  useEffect(() => {
-    if (!elegido) return undefined
-    let activo = true
-    const params = { pagina }
-    if (desde) params.desde = desde
-    if (hasta) params.hasta = hasta
-    api
-      .get(`/reportes/empleados/${elegido}/marcaciones`, { params })
-      .then((r) => {
-        if (activo) setResultado({ clave, ...r.data })
-      })
-      .catch((e) => {
-        if (activo) setErrorDetalle({ clave, texto: mensajeDe(e) })
-      })
-    return () => {
-      activo = false
-    }
-  }, [elegido, desde, hasta, pagina, clave])
-
-  const texto = sinTildes(buscar.trim())
-  const lista = (empleados ?? []).filter(
-    (e) => !texto || sinTildes(`${e.nombre} ${e.codigo} ${e.departamento ?? ''}`).includes(texto)
-  )
-
-  const vigente = resultado?.clave === clave ? resultado : null
-  const cargando = elegido && !vigente && errorDetalle.clave !== clave
-  const errorActual = errorDetalle.clave === clave ? errorDetalle.texto : ''
-
-  function elegir(id) {
-    setElegido(id)
-    setDesde('')
-    setHasta('')
-    setPagina(1)
-  }
-
-  function cambiarFiltro(poner) {
-    return (e) => {
-      poner(e.target.value)
-      setPagina(1)
-    }
-  }
-
-  const seleccionado = (empleados ?? []).find((e) => e.id === elegido)
+  const { empleados, errorLista, buscar, setBuscar, elegido, desde, hasta, setPagina, lista, vigente, cargando, errorActual, seleccionado, elegir, cambiarFiltro, setDesde, setHasta } = useReporteEmpleados()
 
   return (
     <>
@@ -241,7 +149,7 @@ export default function ReporteEmpleados() {
                           )}
                           {vigente?.dias.map((d) => (
                             <tr key={d.fecha}>
-                              <td className="re-fecha">{dia(d.fecha)}</td>
+                              <td className="re-fecha">{diaCorto(d.fecha)}</td>
                               <td>
                                 <div className="re-marcas">
                                   {d.marcaciones.map((m) => (
@@ -256,7 +164,7 @@ export default function ReporteEmpleados() {
                                   ))}
                                 </div>
                               </td>
-                              <td>{horas(d.minutosTrabajados)}</td>
+                              <td>{horasYMinutos(d.minutosTrabajados)}</td>
                               <td>
                                 <span className={`re-estado ${d.estado}`}>{ESTADOS[d.estado]}</span>
                               </td>
