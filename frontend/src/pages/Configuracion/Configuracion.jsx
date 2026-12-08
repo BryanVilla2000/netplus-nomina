@@ -1,63 +1,11 @@
-import { useState } from 'react'
-import { describirError, api } from '../../api/cliente'
 import { useAuth } from '../../auth/AuthContext'
 import Encabezado from '../../components/Encabezado/Encabezado'
+import useConfiguracion from '../../hooks/useConfiguracion'
 import './Configuracion.css'
-
-const MIN_CARACTERES = 8
-const VACIO = { claveActual: '', claveNueva: '', confirmacion: '' }
-
-function validar(datos) {
-  if (!datos.claveActual) return 'Escribe tu contraseña actual'
-  if (!datos.claveNueva) return 'Escribe la contraseña nueva'
-  if (datos.claveNueva.length < MIN_CARACTERES) {
-    return `La contraseña nueva debe tener al menos ${MIN_CARACTERES} caracteres`
-  }
-  if (datos.claveNueva === datos.claveActual) return 'La contraseña nueva debe ser distinta de la actual'
-  if (datos.claveNueva !== datos.confirmacion) return 'La confirmación no coincide con la contraseña nueva'
-  return ''
-}
 
 export default function Configuracion() {
   const { usuario } = useAuth()
-  const [datos, setDatos] = useState(VACIO)
-  const [mostrar, setMostrar] = useState(false)
-  const [enviando, setEnviando] = useState(false)
-  const [error, setError] = useState('')
-  const [exito, setExito] = useState('')
-
-  const cambiar = (campo) => (e) => {
-    setError('')
-    setExito('')
-    setDatos({ ...datos, [campo]: e.target.value })
-  }
-
-  async function enviar(evento) {
-    evento.preventDefault()
-    if (enviando) return
-
-    const problema = validar(datos)
-    if (problema) {
-      setExito('')
-      setError(problema)
-      return
-    }
-
-    setEnviando(true)
-    setError('')
-    setExito('')
-    try {
-      await api.put('/auth/clave', { claveActual: datos.claveActual, claveNueva: datos.claveNueva })
-      setDatos(VACIO)
-      setExito('Tu contraseña se cambió correctamente. Úsala la próxima vez que inicies sesión.')
-    } catch (fallo) {
-      setError(describirError(fallo).mensaje)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  const tipo = mostrar ? 'text' : 'password'
+  const { datos, mostrar, setMostrar, enviando, error, exito, cambiar, enviar, tipo, minimoCaracteres } = useConfiguracion()
 
   return (
     <>
@@ -92,7 +40,7 @@ export default function Configuracion() {
               <div className="card-body p-4">
                 <h2 className="cf-titulo">Cambiar contraseña</h2>
                 <p className="cf-ayuda">
-                  Usa al menos {MIN_CARACTERES} caracteres. Al cambiarla, tu sesión sigue abierta.
+                  Usa al menos {minimoCaracteres} caracteres. Al cambiarla, tu sesión sigue abierta.
                 </p>
 
                 {exito && (
