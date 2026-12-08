@@ -1,106 +1,10 @@
- import { useEffect, useState } from 'react'
-import { api } from '../../api/cliente'
 import Encabezado from '../../components/Encabezado/Encabezado'
+import useFeriados from '../../hooks/useFeriados'
+import { diaCorto } from '../../utils/fechas'
 import './Feriados.css'
 
-const pedir = () => api.get('/feriados').then((r) => r.data.feriados)
-
-const mensajeDe = (error) =>
-  error.response?.data?.mensaje ?? 'No se pudo completar la acción. Inténtalo de nuevo.'
-
-const anioDe = (feriado) => Number(feriado.fechaEfectiva.slice(0, 4))
-
-const diaLargo = (texto) =>
-  new Date(`${texto}T00:00:00Z`)
-    .toLocaleDateString('es-EC', {
-      weekday: 'short',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC',
-    })
-    .replace(/\./g, '')
-
-const NUEVO = { nombre: '', fechaOriginal: '', fechaTrasladada: '', activo: true }
-
 export default function Feriados() {
-  const [feriados, setFeriados] = useState(null)
-  const [errorCarga, setErrorCarga] = useState('')
-  const [anioActual] = useState(() => new Date().getFullYear())
-  const [anio, setAnio] = useState(anioActual)
-  const [formulario, setFormulario] = useState(null)
-  const [guardando, setGuardando] = useState(false)
-  const [errorFormulario, setErrorFormulario] = useState('')
-  const [porEliminar, setPorEliminar] = useState(null)
-  const [eliminando, setEliminando] = useState(false)
-  const [errorEliminar, setErrorEliminar] = useState('')
-  const [aviso, setAviso] = useState('')
-
-  useEffect(() => {
-    let activo = true
-    pedir()
-      .then((datos) => {
-        if (activo) setFeriados(datos)
-      })
-      .catch(() => {
-        if (activo) setErrorCarga('No se pudieron cargar los feriados')
-      })
-    return () => {
-      activo = false
-    }
-  }, [])
-
-  const anios = [...new Set([anioActual, ...(feriados ?? []).map(anioDe)])].sort()
-  const visibles = (feriados ?? []).filter((f) => anioDe(f) === anio)
-
-  function abrirNuevo() {
-    setErrorFormulario('')
-    setFormulario(NUEVO)
-  }
-
-  function abrirEdicion(feriado) {
-    setErrorFormulario('')
-    setFormulario({
-      id: feriado.id,
-      nombre: feriado.nombre,
-      fechaOriginal: feriado.fechaOriginal,
-      fechaTrasladada: feriado.fechaTrasladada ?? '',
-      activo: feriado.activo,
-    })
-  }
-
-  async function guardar(datos) {
-    setGuardando(true)
-    setErrorFormulario('')
-    try {
-      const { id, ...cuerpo } = datos
-      if (id) await api.put(`/feriados/${id}`, cuerpo)
-      else await api.post('/feriados', cuerpo)
-      setFeriados(await pedir())
-      setAnio(Number((cuerpo.fechaTrasladada || cuerpo.fechaOriginal).slice(0, 4)))
-      setFormulario(null)
-      setAviso(id ? 'Feriado actualizado' : 'Feriado agregado')
-    } catch (error) {
-      setErrorFormulario(mensajeDe(error))
-    } finally {
-      setGuardando(false)
-    }
-  }
-
-  async function eliminar() {
-    setEliminando(true)
-    setErrorEliminar('')
-    try {
-      await api.delete(`/feriados/${porEliminar.id}`)
-      setFeriados(await pedir())
-      setPorEliminar(null)
-      setAviso('Feriado eliminado')
-    } catch (error) {
-      setErrorEliminar(mensajeDe(error))
-    } finally {
-      setEliminando(false)
-    }
-  }
+  const { feriados, errorCarga, anio, setAnio, formulario, setFormulario, guardando, errorFormulario, porEliminar, setPorEliminar, eliminando, errorEliminar, aviso, setAviso, anios, visibles, abrirNuevo, abrirEdicion, guardar, eliminar } = useFeriados()
 
   return (
     <>
@@ -182,8 +86,8 @@ export default function Feriados() {
                   {visibles.map((f) => (
                     <tr key={f.id}>
                       <td className="fe-nombre">{f.nombre}</td>
-                      <td>{diaLargo(f.fechaOriginal)}</td>
-                      <td>{f.fechaTrasladada ? <strong>{diaLargo(f.fechaTrasladada)}</strong> : '—'}</td>
+                      <td>{diaCorto(f.fechaOriginal)}</td>
+                      <td>{f.fechaTrasladada ? <strong>{diaCorto(f.fechaTrasladada)}</strong> : '—'}</td>
                       <td>
                         <span className={`fe-chip ${f.activo ? 'ok' : 'apagado'}`}>
                           {f.activo ? 'Se aplica' : 'No se aplica'}
