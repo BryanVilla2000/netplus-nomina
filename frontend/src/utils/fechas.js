@@ -22,3 +22,15 @@ export function horasYMinutos(minutos) {
   const resto = minutos % 60
   return `${horas} h ${String(resto).padStart(2, '0')} min`
 }
+
+export function diaCorto(texto) {
+  return new Date(`${texto}T00:00:00Z`)
+    .toLocaleDateString('es-EC', {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    })
+    .replace(/\./g, '')
+}
