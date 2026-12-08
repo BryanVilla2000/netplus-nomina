@@ -1,15 +1,9 @@
 import Encabezado from '../../components/Encabezado/Encabezado'
-import { useImportaciones } from '../../hooks/useImportaciones'
-import useCargaExcel from '../../hooks/useCargaExcel'
+import useImportarMarcaciones from '../../hooks/useImportarMarcaciones'
 import BitacoraImportaciones, { EstadoCarga } from './BitacoraImportaciones'
 
 export default function ImportarMarcaciones() {
-  const { importaciones, recargar } = useImportaciones()
-  const { archivo, enviando, arrastrando, setArrastrando, error, resultado, elegir, alSoltar, importar } = useCargaExcel('/marcaciones/importar', recargar)
-
-  // antes de importar todo está en cero
-  const cifras = resultado ?? { totalRegistros: 0, procesados: 0, duplicados: 0, errores: 0 }
-  const nuevas = cifras.procesados - cifras.duplicados
+  const { importaciones, archivo, enviando, arrastrando, setArrastrando, error, resultado, elegir, alSoltar, importar, cifras, nuevas } = useImportarMarcaciones()
 
   return (
     <>
