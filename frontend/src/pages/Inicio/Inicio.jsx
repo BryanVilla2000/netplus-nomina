@@ -7,8 +7,7 @@ const ZONA = 'America/Guayaquil'
 const COLORES_AREA = ['#233a84', '#73b542', '#fdea18', '#5b7fd0', '#b8c0dc']
 const PERIODOS_VISIBLES = 12
 
-const diaGuayaquil = (fecha) =>
-  new Date(fecha).toLocaleDateString('en-CA', { timeZone: ZONA })
+const diaGuayaquil = (fecha) => new Date(fecha).toLocaleDateString('en-CA', { timeZone: ZONA })
 
 const sumarMeses = (mes, cantidad) => {
   const [anio, numero] = mes.split('-').map(Number)
@@ -253,7 +252,9 @@ function Atencion({ atencion }) {
                 <strong>{item.titulo}</strong>
                 <span>{item.detalle}</span>
               </span>
-              <span className="in-flecha" aria-hidden="true">›</span>
+              <span className="in-flecha" aria-hidden="true">
+                ›
+              </span>
             </Link>
           ))}
           <div className="in-item in-item--apagado">
@@ -272,7 +273,8 @@ function Atencion({ atencion }) {
 function Areas({ areas, total }) {
   const principales = areas.slice(0, 4)
   const otras = areas.slice(4).reduce((suma, a) => suma + a.total, 0)
-  const segmentos = otras > 0 ? [...principales, { area: 'Otras áreas', total: otras }] : principales
+  const segmentos =
+    otras > 0 ? [...principales, { area: 'Otras áreas', total: otras }] : principales
 
   return (
     <div className="card panel-tarjeta h-100">
@@ -283,7 +285,11 @@ function Areas({ areas, total }) {
           <strong>{total}</strong> colaboradores activos
         </div>
         {total > 0 && (
-          <div className="in-apilada" role="img" aria-label="Distribución de colaboradores por área">
+          <div
+            className="in-apilada"
+            role="img"
+            aria-label="Distribución de colaboradores por área"
+          >
             {segmentos.map((s, i) => (
               <span
                 key={s.area}

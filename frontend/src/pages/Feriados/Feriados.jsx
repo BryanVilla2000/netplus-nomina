@@ -4,14 +4,32 @@ import { diaCorto } from '../../utils/fechas'
 import './Feriados.css'
 
 export default function Feriados() {
-  const { feriados, errorCarga, anio, setAnio, formulario, setFormulario, guardando, errorFormulario, porEliminar, setPorEliminar, eliminando, errorEliminar, aviso, setAviso, anios, visibles, abrirNuevo, abrirEdicion, guardar, eliminar } = useFeriados()
+  const {
+    feriados,
+    errorCarga,
+    anio,
+    setAnio,
+    formulario,
+    setFormulario,
+    guardando,
+    errorFormulario,
+    porEliminar,
+    setPorEliminar,
+    eliminando,
+    errorEliminar,
+    aviso,
+    setAviso,
+    anios,
+    visibles,
+    abrirNuevo,
+    abrirEdicion,
+    guardar,
+    eliminar,
+  } = useFeriados()
 
   return (
     <>
-      <Encabezado
-        titulo="Feriados"
-        subtitulo="Días no laborables que no se cuentan como falta"
-      >
+      <Encabezado titulo="Feriados" subtitulo="Días no laborables que no se cuentan como falta">
         <button type="button" className="btn btn-primary" onClick={abrirNuevo}>
           Agregar feriado
         </button>
@@ -19,9 +37,17 @@ export default function Feriados() {
 
       <section className="app__contenido">
         {aviso && (
-          <div className="alert alert-success d-flex justify-content-between align-items-center" role="status">
+          <div
+            className="alert alert-success d-flex justify-content-between align-items-center"
+            role="status"
+          >
             <span>{aviso}</span>
-            <button type="button" className="btn-close" aria-label="Cerrar aviso" onClick={() => setAviso('')} />
+            <button
+              type="button"
+              className="btn-close"
+              aria-label="Cerrar aviso"
+              onClick={() => setAviso('')}
+            />
           </div>
         )}
 
@@ -31,8 +57,8 @@ export default function Feriados() {
               <div>
                 <h2 className="fe-titulo">Calendario de feriados</h2>
                 <p className="fe-ayuda">
-                  Están cargados los feriados nacionales de 2026 y 2027. Si tu ciudad tiene un feriado
-                  local, agrégalo aquí.
+                  Están cargados los feriados nacionales de 2026 y 2027. Si tu ciudad tiene un
+                  feriado local, agrégalo aquí.
                 </p>
               </div>
               <label className="fe-anio">
@@ -87,7 +113,9 @@ export default function Feriados() {
                     <tr key={f.id}>
                       <td className="fe-nombre">{f.nombre}</td>
                       <td>{diaCorto(f.fechaOriginal)}</td>
-                      <td>{f.fechaTrasladada ? <strong>{diaCorto(f.fechaTrasladada)}</strong> : '—'}</td>
+                      <td>
+                        {f.fechaTrasladada ? <strong>{diaCorto(f.fechaTrasladada)}</strong> : '—'}
+                      </td>
                       <td>
                         <span className={`fe-chip ${f.activo ? 'ok' : 'apagado'}`}>
                           {f.activo ? 'Se aplica' : 'No se aplica'}
@@ -176,7 +204,13 @@ function FormularioFeriado({ inicial, guardando, error, alCerrar, alGuardar }) {
 
   return (
     <>
-      <div className="modal d-block" role="dialog" aria-modal="true" aria-labelledby="titulo-feriado" tabIndex={-1}>
+      <div
+        className="modal d-block"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-feriado"
+        tabIndex={-1}
+      >
         <div className="modal-dialog modal-dialog-centered">
           <form className="modal-content" onSubmit={enviar} noValidate>
             <div className="modal-header">
@@ -228,7 +262,9 @@ function FormularioFeriado({ inicial, guardando, error, alCerrar, alGuardar }) {
                   />
                 </div>
               </div>
-              <p className="fe-ayuda mt-2 mb-3">Deja «Se traslada a» vacío si el feriado no se mueve de día.</p>
+              <p className="fe-ayuda mt-2 mb-3">
+                Deja «Se traslada a» vacío si el feriado no se mueve de día.
+              </p>
 
               <div className="form-check">
                 <input
@@ -251,7 +287,12 @@ function FormularioFeriado({ inicial, guardando, error, alCerrar, alGuardar }) {
             </div>
 
             <div className="modal-footer">
-              <button type="button" className="btn btn-outline-secondary" onClick={alCerrar} disabled={guardando}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={alCerrar}
+                disabled={guardando}
+              >
                 Cancelar
               </button>
               <button type="submit" className="btn btn-primary" disabled={guardando}>
@@ -271,7 +312,13 @@ function ConfirmarEliminar({ feriado, eliminando, error, alCerrar, alConfirmar }
 
   return (
     <>
-      <div className="modal d-block" role="dialog" aria-modal="true" aria-labelledby="titulo-eliminar" tabIndex={-1}>
+      <div
+        className="modal d-block"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-eliminar"
+        tabIndex={-1}
+      >
         <div className="modal-dialog modal-dialog-centered">
           <div className="modal-content">
             <div className="modal-header">
@@ -291,10 +338,20 @@ function ConfirmarEliminar({ feriado, eliminando, error, alCerrar, alConfirmar }
               )}
             </div>
             <div className="modal-footer">
-              <button type="button" className="btn btn-outline-secondary" onClick={alCerrar} disabled={eliminando}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={alCerrar}
+                disabled={eliminando}
+              >
                 Cancelar
               </button>
-              <button type="button" className="btn btn-danger" onClick={alConfirmar} disabled={eliminando}>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={alConfirmar}
+                disabled={eliminando}
+              >
                 {eliminando ? 'Eliminando...' : 'Eliminar'}
               </button>
             </div>

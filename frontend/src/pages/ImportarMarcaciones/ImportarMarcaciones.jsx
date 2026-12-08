@@ -3,7 +3,20 @@ import useImportarMarcaciones from '../../hooks/useImportarMarcaciones'
 import BitacoraImportaciones, { EstadoCarga } from './BitacoraImportaciones'
 
 export default function ImportarMarcaciones() {
-  const { importaciones, archivo, enviando, arrastrando, setArrastrando, error, resultado, elegir, alSoltar, importar, cifras, nuevas } = useImportarMarcaciones()
+  const {
+    importaciones,
+    archivo,
+    enviando,
+    arrastrando,
+    setArrastrando,
+    error,
+    resultado,
+    elegir,
+    alSoltar,
+    importar,
+    cifras,
+    nuevas,
+  } = useImportarMarcaciones()
 
   return (
     <>
@@ -17,8 +30,9 @@ export default function ImportarMarcaciones() {
         <div className="card panel-tarjeta">
           <div className="card-body p-4">
             <label
-              className={`d-block text-center border border-2 rounded-3 p-5 ${arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-                }`}
+              className={`d-block text-center border border-2 rounded-3 p-5 ${
+                arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
+              }`}
               style={{ borderStyle: 'dashed', cursor: 'pointer' }}
               onDragOver={(e) => {
                 e.preventDefault()
@@ -39,12 +53,16 @@ export default function ImportarMarcaciones() {
               {archivo ? (
                 <>
                   <p className="fw-semibold mb-1">{archivo.name}</p>
-                  <p className="text-secondary small mb-0">{(archivo.size / 1024 / 1024).toFixed(2)} MB</p>
+                  <p className="text-secondary small mb-0">
+                    {(archivo.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
                 </>
               ) : (
                 <>
-                  <p className="fw-semibold mb-1">Arrastra el archivo aquí o haz clic para elegirlo</p>
-                <p className="text-secondary small mb-0">Solo .xlsx, máximo 30 MB</p>
+                  <p className="fw-semibold mb-1">
+                    Arrastra el archivo aquí o haz clic para elegirlo
+                  </p>
+                  <p className="text-secondary small mb-0">Solo .xlsx, máximo 30 MB</p>
                 </>
               )}
             </label>
@@ -56,7 +74,12 @@ export default function ImportarMarcaciones() {
             )}
 
             <div className="mt-3">
-              <button type="button" className="btn btn-primary" disabled={!archivo || enviando} onClick={importar}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!archivo || enviando}
+                onClick={importar}
+              >
                 {enviando ? (
                   <>
                     <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />

@@ -5,7 +5,18 @@ import './Configuracion.css'
 
 export default function Configuracion() {
   const { usuario } = useAuth()
-  const { datos, mostrar, setMostrar, enviando, error, exito, cambiar, enviar, tipo, minimoCaracteres } = useConfiguracion()
+  const {
+    datos,
+    mostrar,
+    setMostrar,
+    enviando,
+    error,
+    exito,
+    cambiar,
+    enviar,
+    tipo,
+    minimoCaracteres,
+  } = useConfiguracion()
 
   return (
     <>

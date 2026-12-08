@@ -8,9 +8,12 @@ const VACIO = { claveActual: '', claveNueva: '', confirmacion: '' }
 function validar(datos) {
   if (!datos.claveActual) return 'Escribe tu contraseña actual'
   if (!datos.claveNueva) return 'Escribe la contraseña nueva'
-  if (datos.claveNueva.length < MIN_CARACTERES) return `La contraseña nueva debe tener al menos ${MIN_CARACTERES} caracteres`
-  if (datos.claveNueva === datos.claveActual) return 'La contraseña nueva debe ser distinta de la actual'
-  if (datos.claveNueva !== datos.confirmacion) return 'La confirmación no coincide con la contraseña nueva'
+  if (datos.claveNueva.length < MIN_CARACTERES)
+    return `La contraseña nueva debe tener al menos ${MIN_CARACTERES} caracteres`
+  if (datos.claveNueva === datos.claveActual)
+    return 'La contraseña nueva debe ser distinta de la actual'
+  if (datos.claveNueva !== datos.confirmacion)
+    return 'La confirmación no coincide con la contraseña nueva'
   return ''
 }
 
@@ -29,14 +32,34 @@ export default function useConfiguracion() {
     evento.preventDefault()
     if (enviando) return
     const problema = validar(datos)
-    if (problema) { setExito(''); setError(problema); return }
-    setEnviando(true); setError(''); setExito('')
+    if (problema) {
+      setExito('')
+      setError(problema)
+      return
+    }
+    setEnviando(true)
+    setError('')
+    setExito('')
     try {
       await cambiarClave({ claveActual: datos.claveActual, claveNueva: datos.claveNueva })
       setDatos(VACIO)
       setExito('Tu contraseña se cambió correctamente. Úsala la próxima vez que inicies sesión.')
-    } catch (fallo) { setError(describirError(fallo).mensaje) }
-    finally { setEnviando(false) }
+    } catch (fallo) {
+      setError(describirError(fallo).mensaje)
+    } finally {
+      setEnviando(false)
+    }
   }
-  return { datos, mostrar, setMostrar, enviando, error, exito, cambiar, enviar, tipo: mostrar ? 'text' : 'password', minimoCaracteres: MIN_CARACTERES }
+  return {
+    datos,
+    mostrar,
+    setMostrar,
+    enviando,
+    error,
+    exito,
+    cambiar,
+    enviar,
+    tipo: mostrar ? 'text' : 'password',
+    minimoCaracteres: MIN_CARACTERES,
+  }
 }

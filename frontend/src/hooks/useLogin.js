@@ -14,16 +14,41 @@ export default function useLogin() {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const errorDeCredenciales = error?.codigo === 'CREDENCIALES_INVALIDAS'
-  const usuarioConError = errorDeCredenciales || (error?.codigo === 'DATOS_INVALIDOS' && !usuario.trim())
+  const usuarioConError =
+    errorDeCredenciales || (error?.codigo === 'DATOS_INVALIDOS' && !usuario.trim())
   const claveConError = errorDeCredenciales || (error?.codigo === 'DATOS_INVALIDOS' && !clave)
   async function enviar(evento) {
     evento.preventDefault()
     if (enviando) return
     const nombreUsuario = usuario.trim()
-    if (!nombreUsuario || !clave) { setError({ codigo: 'DATOS_INVALIDOS', mensaje: 'Ingresa tu usuario y tu contraseña.' }); return }
-    setEnviando(true); setError(null); limpiarAviso()
-    try { await login(nombreUsuario, clave); navigate(destino, { replace: true }) }
-    catch (fallo) { setError(describirError(fallo)); setEnviando(false) }
+    if (!nombreUsuario || !clave) {
+      setError({ codigo: 'DATOS_INVALIDOS', mensaje: 'Ingresa tu usuario y tu contraseña.' })
+      return
+    }
+    setEnviando(true)
+    setError(null)
+    limpiarAviso()
+    try {
+      await login(nombreUsuario, clave)
+      navigate(destino, { replace: true })
+    } catch (fallo) {
+      setError(describirError(fallo))
+      setEnviando(false)
+    }
   }
-  return { usuario, setUsuario, clave, setClave, mostrarClave, setMostrarClave, enviando, error, aviso, errorDeCredenciales, usuarioConError, claveConError, enviar }
+  return {
+    usuario,
+    setUsuario,
+    clave,
+    setClave,
+    mostrarClave,
+    setMostrarClave,
+    enviando,
+    error,
+    aviso,
+    errorDeCredenciales,
+    usuarioConError,
+    claveConError,
+    enviar,
+  }
 }

@@ -21,11 +21,14 @@ export default function AccesoDenegado() {
             </span>
             <h2 className="acceso__titulo">No tienes acceso a esta sección</h2>
             <p className="acceso__texto">
-              Importar archivos, Permisos y horas extra, Feriados y Horarios de turno son solo para Recursos Humanos /
-              Desarrollo Organizacional. Como Contabilidad puedes consultar el consolidado por período.
+              Importar archivos, Permisos y horas extra, Feriados y Horarios de turno son solo para
+              Recursos Humanos / Desarrollo Organizacional. Como Contabilidad puedes consultar el
+              consolidado por período.
             </p>
             <Link to={destino} className="btn btn-primary acceso__boton">
-              {destino === '/consolidado' ? 'Ir al consolidado por período' : 'Ir al panel principal'}
+              {destino === '/consolidado'
+                ? 'Ir al consolidado por período'
+                : 'Ir al panel principal'}
             </Link>
           </div>
         </div>

@@ -42,14 +42,26 @@ export default function PermisosHorasExtra() {
 }
 
 function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
-  const { archivo, enviando, arrastrando, setArrastrando, error, resultado, elegir, alSoltar, importar, maxMb } = useCargaExcel(ruta, alTerminar, deshabilitada)
+  const {
+    archivo,
+    enviando,
+    arrastrando,
+    setArrastrando,
+    error,
+    resultado,
+    elegir,
+    alSoltar,
+    importar,
+    maxMb,
+  } = useCargaExcel(ruta, alTerminar, deshabilitada)
 
   return (
     <div className="card panel-tarjeta h-100">
       <div className="card-body p-4">
         <label
-          className={`d-block text-center border border-2 rounded-3 p-4 ${arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-            }`}
+          className={`d-block text-center border border-2 rounded-3 p-4 ${
+            arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
+          }`}
           style={{
             borderStyle: 'dashed',
             cursor: deshabilitada ? 'not-allowed' : 'pointer',
@@ -76,7 +88,9 @@ function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
           {archivo ? (
             <>
               <p className="fw-semibold mb-1">{archivo.name}</p>
-              <p className="text-secondary small mb-0">{(archivo.size / 1024 / 1024).toFixed(2)} MB</p>
+              <p className="text-secondary small mb-0">
+                {(archivo.size / 1024 / 1024).toFixed(2)} MB
+              </p>
             </>
           ) : (
             <>

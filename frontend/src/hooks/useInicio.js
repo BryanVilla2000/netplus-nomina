@@ -22,9 +22,15 @@ export default function useInicio() {
   useEffect(() => {
     let activo = true
     obtenerPanel(mes)
-      .then((datos) => { if (activo) setResultado({ mes, ...datos }) })
-      .catch(() => { if (activo) setError({ mes, texto: 'No se pudo cargar el panel' }) })
-    return () => { activo = false }
+      .then((datos) => {
+        if (activo) setResultado({ mes, ...datos })
+      })
+      .catch(() => {
+        if (activo) setError({ mes, texto: 'No se pudo cargar el panel' })
+      })
+    return () => {
+      activo = false
+    }
   }, [mes])
   const panel = resultado?.mes === mes ? resultado : null
   const mensajeError = error.mes === mes ? error.texto : ''

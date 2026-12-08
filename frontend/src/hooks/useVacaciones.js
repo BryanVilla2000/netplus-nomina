@@ -30,15 +30,33 @@ export default function useVacaciones() {
 
   const lista = datos?.vacaciones ?? []
   const cuantas = (clave) => lista.filter((vacacion) => vacacion.situacion === clave).length
-  const porDefecto = FILTROS_VACACIONES.find((filtro) => cuantas(filtro.clave) > 0)?.clave ?? 'en_curso'
+  const porDefecto =
+    FILTROS_VACACIONES.find((filtro) => cuantas(filtro.clave) > 0)?.clave ?? 'en_curso'
   const filtro = elegido ?? porDefecto
   const texto = sinTildes(busqueda.trim())
   const visibles = lista
     .filter((vacacion) => vacacion.situacion === filtro)
-    .filter((vacacion) => !texto || sinTildes(`${vacacion.empleado} ${vacacion.departamento ?? ''}`).includes(texto))
-    .sort((a, b) => filtro === 'pasada'
-      ? b.fechaInicio.localeCompare(a.fechaInicio)
-      : a.fechaInicio.localeCompare(b.fechaInicio))
+    .filter(
+      (vacacion) =>
+        !texto || sinTildes(`${vacacion.empleado} ${vacacion.departamento ?? ''}`).includes(texto),
+    )
+    .sort((a, b) =>
+      filtro === 'pasada'
+        ? b.fechaInicio.localeCompare(a.fechaInicio)
+        : a.fechaInicio.localeCompare(b.fechaInicio),
+    )
 
-  return { datos, error, elegido, setElegido, busqueda, setBusqueda, cuantas, filtro, texto, visibles, dia: diaCorto }
+  return {
+    datos,
+    error,
+    elegido,
+    setElegido,
+    busqueda,
+    setBusqueda,
+    cuantas,
+    filtro,
+    texto,
+    visibles,
+    dia: diaCorto,
+  }
 }

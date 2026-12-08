@@ -10,7 +10,25 @@ const ESTADOS = {
 }
 
 export default function ReporteEmpleados() {
-  const { empleados, errorLista, buscar, setBuscar, elegido, desde, hasta, setPagina, lista, vigente, cargando, errorActual, seleccionado, elegir, cambiarFiltro, setDesde, setHasta } = useReporteEmpleados()
+  const {
+    empleados,
+    errorLista,
+    buscar,
+    setBuscar,
+    elegido,
+    desde,
+    hasta,
+    setPagina,
+    lista,
+    vigente,
+    cargando,
+    errorActual,
+    seleccionado,
+    elegir,
+    cambiarFiltro,
+    setDesde,
+    setHasta,
+  } = useReporteEmpleados()
 
   return (
     <>
@@ -81,7 +99,9 @@ export default function ReporteEmpleados() {
                   <>
                     <div className="re-cabecera">
                       <div>
-                        <h2 className="re-titulo">{vigente?.empleado.nombre ?? seleccionado?.nombre}</h2>
+                        <h2 className="re-titulo">
+                          {vigente?.empleado.nombre ?? seleccionado?.nombre}
+                        </h2>
                         <p className="re-ayuda mb-0">
                           ID {vigente?.empleado.codigo ?? seleccionado?.codigo}
                           {(vigente?.empleado.departamento ?? seleccionado?.departamento)
@@ -94,11 +114,21 @@ export default function ReporteEmpleados() {
                       <div className="re-filtros">
                         <label>
                           <span>Desde</span>
-                          <input className="form-control form-control-sm" type="date" value={desde} onChange={cambiarFiltro(setDesde)} />
+                          <input
+                            className="form-control form-control-sm"
+                            type="date"
+                            value={desde}
+                            onChange={cambiarFiltro(setDesde)}
+                          />
                         </label>
                         <label>
                           <span>Hasta</span>
-                          <input className="form-control form-control-sm" type="date" value={hasta} onChange={cambiarFiltro(setHasta)} />
+                          <input
+                            className="form-control form-control-sm"
+                            type="date"
+                            value={hasta}
+                            onChange={cambiarFiltro(setHasta)}
+                          />
                         </label>
                         {(desde || hasta) && (
                           <button
@@ -135,7 +165,9 @@ export default function ReporteEmpleados() {
                         <tbody>
                           {cargando && (
                             <tr>
-                              <td colSpan={4} className="re-vacio">Cargando...</td>
+                              <td colSpan={4} className="re-vacio">
+                                Cargando...
+                              </td>
                             </tr>
                           )}
                           {vigente && vigente.dias.length === 0 && (

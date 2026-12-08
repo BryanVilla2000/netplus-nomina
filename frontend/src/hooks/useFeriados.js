@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react'
-import { actualizarFeriado, crearFeriado, eliminarFeriado, obtenerFeriados } from '../services/feriadosApi'
+import {
+  actualizarFeriado,
+  crearFeriado,
+  eliminarFeriado,
+  obtenerFeriados,
+} from '../services/feriadosApi'
 
 const NUEVO = { nombre: '', fechaOriginal: '', fechaTrasladada: '', activo: true }
-const mensajeDe = (error) => error.response?.data?.mensaje ?? 'No se pudo completar la acción. Inténtalo de nuevo.'
+const mensajeDe = (error) =>
+  error.response?.data?.mensaje ?? 'No se pudo completar la acción. Inténtalo de nuevo.'
 const anioDe = (feriado) => Number(feriado.fechaEfectiva.slice(0, 4))
 
 export default function useFeriados() {
@@ -19,15 +25,26 @@ export default function useFeriados() {
   const [aviso, setAviso] = useState('')
 
   useEffect(() => {
-    obtenerFeriados().then(setFeriados).catch(() => setErrorCarga('No se pudieron cargar los feriados'))
+    obtenerFeriados()
+      .then(setFeriados)
+      .catch(() => setErrorCarga('No se pudieron cargar los feriados'))
   }, [])
 
   const anios = [...new Set([anioActual, ...(feriados ?? []).map(anioDe)])].sort()
   const visibles = (feriados ?? []).filter((feriado) => anioDe(feriado) === anio)
-  function abrirNuevo() { setErrorFormulario(''); setFormulario(NUEVO) }
+  function abrirNuevo() {
+    setErrorFormulario('')
+    setFormulario(NUEVO)
+  }
   function abrirEdicion(feriado) {
     setErrorFormulario('')
-    setFormulario({ id: feriado.id, nombre: feriado.nombre, fechaOriginal: feriado.fechaOriginal, fechaTrasladada: feriado.fechaTrasladada ?? '', activo: feriado.activo })
+    setFormulario({
+      id: feriado.id,
+      nombre: feriado.nombre,
+      fechaOriginal: feriado.fechaOriginal,
+      fechaTrasladada: feriado.fechaTrasladada ?? '',
+      activo: feriado.activo,
+    })
   }
   async function guardar(datos) {
     setGuardando(true)
@@ -40,8 +57,11 @@ export default function useFeriados() {
       setAnio(Number((cuerpo.fechaTrasladada || cuerpo.fechaOriginal).slice(0, 4)))
       setFormulario(null)
       setAviso(id ? 'Feriado actualizado' : 'Feriado agregado')
-    } catch (error) { setErrorFormulario(mensajeDe(error)) }
-    finally { setGuardando(false) }
+    } catch (error) {
+      setErrorFormulario(mensajeDe(error))
+    } finally {
+      setGuardando(false)
+    }
   }
   async function eliminar() {
     setEliminando(true)
@@ -51,8 +71,33 @@ export default function useFeriados() {
       setFeriados(await obtenerFeriados())
       setPorEliminar(null)
       setAviso('Feriado eliminado')
-    } catch (error) { setErrorEliminar(mensajeDe(error)) }
-    finally { setEliminando(false) }
+    } catch (error) {
+      setErrorEliminar(mensajeDe(error))
+    } finally {
+      setEliminando(false)
+    }
   }
-  return { feriados, errorCarga, anioActual, anio, setAnio, formulario, setFormulario, guardando, errorFormulario, porEliminar, setPorEliminar, eliminando, errorEliminar, aviso, setAviso, anios, visibles, abrirNuevo, abrirEdicion, guardar, eliminar }
+  return {
+    feriados,
+    errorCarga,
+    anioActual,
+    anio,
+    setAnio,
+    formulario,
+    setFormulario,
+    guardando,
+    errorFormulario,
+    porEliminar,
+    setPorEliminar,
+    eliminando,
+    errorEliminar,
+    aviso,
+    setAviso,
+    anios,
+    visibles,
+    abrirNuevo,
+    abrirEdicion,
+    guardar,
+    eliminar,
+  }
 }

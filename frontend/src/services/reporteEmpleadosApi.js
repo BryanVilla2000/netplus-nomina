@@ -5,5 +5,7 @@ export function obtenerEmpleadosReporte() {
 }
 
 export function obtenerMarcacionesEmpleado(id, params) {
-  return api.get(`/reportes/empleados/${id}/marcaciones`, { params }).then((respuesta) => respuesta.data)
+  return api
+    .get(`/reportes/empleados/${id}/marcaciones`, { params })
+    .then((respuesta) => respuesta.data)
 }
