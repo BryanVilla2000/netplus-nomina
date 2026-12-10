@@ -1,66 +1,22 @@
-import { useState } from 'react'
-import { api } from '../../api/cliente'
 import Encabezado from '../../components/Encabezado/Encabezado'
-import { useImportaciones } from './useImportaciones'
+import useImportarMarcaciones from '../../hooks/useImportarMarcaciones'
 import BitacoraImportaciones, { EstadoCarga } from './BitacoraImportaciones'
 
-const MAX_MB = 30
-
 export default function ImportarMarcaciones() {
-  const [archivo, setArchivo] = useState(null)
-  const [enviando, setEnviando] = useState(false)
-  const [arrastrando, setArrastrando] = useState(false)
-  const [error, setError] = useState('')
-  const [resultado, setResultado] = useState(null)
-  const { importaciones, recargar } = useImportaciones()
-
-  function elegir(nuevo) {
-    setResultado(null)
-    setError('')
-    setArchivo(null)
-    if (!nuevo) return
-
-    if (!nuevo.name.toLowerCase().endsWith('.xlsx')) {
-      setError('Solo se permiten archivos Excel con extensión .xlsx')
-      return
-    }
-    if (nuevo.size > MAX_MB * 1024 * 1024) {
-      setError(`El archivo supera el límite de ${MAX_MB} MB`)
-      return
-    }
-    setArchivo(nuevo)
-  }
-
-  function alSoltar(e) {
-    e.preventDefault()
-    setArrastrando(false)
-    elegir(e.dataTransfer.files[0])
-  }
-
-  async function importar() {
-    if (!archivo || enviando) return
-    setEnviando(true)
-    setError('')
-    setResultado(null)
-
-    const datos = new FormData()
-    datos.append('archivo', archivo)
-
-    try {
-      const { data } = await api.post('/marcaciones/importar', datos, { timeout: 5 * 60 * 1000 })
-      setResultado(data.resultado)
-      setArchivo(null)
-      recargar()
-    } catch (e) {
-      setError(e.response?.data?.mensaje ?? 'No se pudo conectar con el servidor')
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  // antes de importar todo está en cero
-  const cifras = resultado ?? { totalRegistros: 0, procesados: 0, duplicados: 0, errores: 0 }
-  const nuevas = cifras.procesados - cifras.duplicados
+  const {
+    importaciones,
+    archivo,
+    enviando,
+    arrastrando,
+    setArrastrando,
+    error,
+    resultado,
+    elegir,
+    alSoltar,
+    importar,
+    cifras,
+    nuevas,
+  } = useImportarMarcaciones()
 
   return (
     <>
@@ -74,8 +30,9 @@ export default function ImportarMarcaciones() {
         <div className="card panel-tarjeta">
           <div className="card-body p-4">
             <label
-              className={`d-block text-center border border-2 rounded-3 p-5 ${arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-                }`}
+              className={`d-block text-center border border-2 rounded-3 p-5 ${
+                arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
+              }`}
               style={{ borderStyle: 'dashed', cursor: 'pointer' }}
               onDragOver={(e) => {
                 e.preventDefault()
@@ -96,12 +53,16 @@ export default function ImportarMarcaciones() {
               {archivo ? (
                 <>
                   <p className="fw-semibold mb-1">{archivo.name}</p>
-                  <p className="text-secondary small mb-0">{(archivo.size / 1024 / 1024).toFixed(2)} MB</p>
+                  <p className="text-secondary small mb-0">
+                    {(archivo.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
                 </>
               ) : (
                 <>
-                  <p className="fw-semibold mb-1">Arrastra el archivo aquí o haz clic para elegirlo</p>
-                  <p className="text-secondary small mb-0">Solo .xlsx, máximo {MAX_MB} MB</p>
+                  <p className="fw-semibold mb-1">
+                    Arrastra el archivo aquí o haz clic para elegirlo
+                  </p>
+                  <p className="text-secondary small mb-0">Solo .xlsx, máximo 30 MB</p>
                 </>
               )}
             </label>
@@ -113,7 +74,12 @@ export default function ImportarMarcaciones() {
             )}
 
             <div className="mt-3">
-              <button type="button" className="btn btn-primary" disabled={!archivo || enviando} onClick={importar}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!archivo || enviando}
+                onClick={importar}
+              >
                 {enviando ? (
                   <>
                     <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />

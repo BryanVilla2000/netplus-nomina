@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const config = require('../config/config');
+const db = require('../config/db');
 const { requiereSesion, buscarUsuario, datosPublicos } = require('../middleware/auth');
 const { crearLimitador } = require('../middleware/limitarIntentos');
 
@@ -10,6 +11,16 @@ const esquemaLogin = z.object({
   usuario: z.string().trim().min(1).max(50),
   clave: z.string().min(1).max(128),
 });
+
+const esquemaCambioClave = z.object({
+  claveActual: z.string({ message: 'Escribe tu contraseña actual' }).min(1, 'Escribe tu contraseña actual').max(128),
+  claveNueva: z
+    .string({ message: 'Escribe la contraseña nueva' })
+    .min(8, 'La contraseña nueva debe tener al menos 8 caracteres')
+    .max(128, 'La contraseña nueva no puede superar los 128 caracteres'),
+});
+
+const limiteCambioClave = crearLimitador({ maximo: 5, ventanaMs: 15 * 60 * 1000 });
 
 const limitePorUsuario = crearLimitador({ maximo: 5, ventanaMs: 15 * 60 * 1000 });
 const limitePorIp = crearLimitador({ maximo: 20, ventanaMs: 15 * 60 * 1000 });
@@ -55,6 +66,45 @@ router.post('/login', async (req, res) => {
   });
 
   res.json({ token, usuario: datosPublicos(fila) });
+});
+
+router.put('/clave', requiereSesion, async (req, res) => {
+  const datos = esquemaCambioClave.safeParse(req.body ?? {});
+  if (!datos.success) {
+    return res.status(400).json({ mensaje: datos.error.issues[0].message, codigo: 'DATOS_INVALIDOS' });
+  }
+  const { claveActual, claveNueva } = datos.data;
+
+  const clave = `clave:${req.usuario.id}`;
+  const espera = limiteCambioClave.espera(clave);
+  if (espera > 0) {
+    const minutos = Math.ceil(espera / 60_000);
+    res.set('Retry-After', String(Math.ceil(espera / 1000)));
+    return res.status(429).json({
+      mensaje: `Demasiados intentos fallidos. Inténtalo de nuevo en ${minutos} minuto${minutos === 1 ? '' : 's'}.`,
+      codigo: 'DEMASIADOS_INTENTOS',
+    });
+  }
+
+  const fila = await buscarUsuario((q) => q.where('u.id', req.usuario.id));
+  const coincide = await bcrypt.compare(claveActual, fila.clave_hash);
+
+  if (!coincide) {
+    limiteCambioClave.fallo(clave);
+    return res.status(400).json({ mensaje: 'La contraseña actual no es correcta', codigo: 'CLAVE_ACTUAL_INCORRECTA' });
+  }
+
+  if (claveNueva === claveActual) {
+    return res.status(400).json({ mensaje: 'La contraseña nueva debe ser distinta de la actual', codigo: 'CLAVE_IGUAL' });
+  }
+
+  limiteCambioClave.exito(clave);
+
+  await db('usuarios')
+    .where({ id: req.usuario.id })
+    .update({ clave_hash: await bcrypt.hash(claveNueva, 12) });
+
+  res.json({ ok: true, mensaje: 'Tu contraseña se cambió correctamente' });
 });
 
 router.get('/me', requiereSesion, (req, res) => {

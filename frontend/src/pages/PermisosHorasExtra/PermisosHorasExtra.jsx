@@ -1,10 +1,7 @@
-import { useState } from 'react'
-import { api } from '../../api/cliente'
 import Encabezado from '../../components/Encabezado/Encabezado'
-import { useImportaciones } from '../ImportarMarcaciones/useImportaciones'
+import { useImportaciones } from '../../hooks/useImportaciones'
+import useCargaExcel from '../../hooks/useCargaExcel'
 import BitacoraImportaciones, { EstadoCarga } from '../ImportarMarcaciones/BitacoraImportaciones'
-
-const MAX_MB = 30
 
 export default function PermisosHorasExtra() {
   const { importaciones, recargar } = useImportaciones()
@@ -17,6 +14,7 @@ export default function PermisosHorasExtra() {
       />
       <section className="app__contenido">
         <EstadoCarga importaciones={importaciones} tipo="permisos" />
+        <EstadoCarga importaciones={importaciones} tipo="horas_extra" />
 
         <div className="row g-4">
           <div className="col-12 col-lg-6">
@@ -31,7 +29,8 @@ export default function PermisosHorasExtra() {
             <TarjetaCarga
               titulo="Horas extra"
               ayuda="Solicitudes con su estado de aprobación"
-              deshabilitada
+              ruta="/horas-extra/importar"
+              alTerminar={recargar}
             />
           </div>
         </div>
@@ -43,55 +42,18 @@ export default function PermisosHorasExtra() {
 }
 
 function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
-  const [archivo, setArchivo] = useState(null)
-  const [enviando, setEnviando] = useState(false)
-  const [arrastrando, setArrastrando] = useState(false)
-  const [error, setError] = useState('')
-  const [resultado, setResultado] = useState(null)
-
-  function elegir(nuevo) {
-    setResultado(null)
-    setError('')
-    setArchivo(null)
-    if (!nuevo || deshabilitada) return
-
-    if (!nuevo.name.toLowerCase().endsWith('.xlsx')) {
-      setError('Solo se permiten archivos Excel con extensión .xlsx')
-      return
-    }
-    if (nuevo.size > MAX_MB * 1024 * 1024) {
-      setError(`El archivo supera el límite de ${MAX_MB} MB`)
-      return
-    }
-    setArchivo(nuevo)
-  }
-
-  function alSoltar(e) {
-    e.preventDefault()
-    setArrastrando(false)
-    elegir(e.dataTransfer.files[0])
-  }
-
-  async function importar() {
-    if (!archivo || enviando) return
-    setEnviando(true)
-    setError('')
-    setResultado(null)
-
-    const datos = new FormData()
-    datos.append('archivo', archivo)
-
-    try {
-      const { data } = await api.post(ruta, datos, { timeout: 5 * 60 * 1000 })
-      setResultado(data.resultado)
-      setArchivo(null)
-      alTerminar()
-    } catch (e) {
-      setError(e.response?.data?.mensaje ?? 'No se pudo conectar con el servidor')
-    } finally {
-      setEnviando(false)
-    }
-  }
+  const {
+    archivo,
+    enviando,
+    arrastrando,
+    setArrastrando,
+    error,
+    resultado,
+    elegir,
+    alSoltar,
+    importar,
+    maxMb,
+  } = useCargaExcel(ruta, alTerminar, deshabilitada)
 
   return (
     <div className="card panel-tarjeta h-100">
@@ -126,13 +88,15 @@ function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
           {archivo ? (
             <>
               <p className="fw-semibold mb-1">{archivo.name}</p>
-              <p className="text-secondary small mb-0">{(archivo.size / 1024 / 1024).toFixed(2)} MB</p>
+              <p className="text-secondary small mb-0">
+                {(archivo.size / 1024 / 1024).toFixed(2)} MB
+              </p>
             </>
           ) : (
             <>
               <p className="text-secondary small mb-1">{ayuda}</p>
               <p className="text-secondary small mb-0">
-                {deshabilitada ? 'Próximamente' : `Formato .xlsx, máximo ${MAX_MB} MB`}
+                {deshabilitada ? 'Próximamente' : `Formato .xlsx, máximo ${maxMb} MB`}
               </p>
             </>
           )}

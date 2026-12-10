@@ -1,0 +1,268 @@
+.in-periodo {
+    display: grid;
+    gap: 1px;
+    padding: 6px 14px;
+    border: 1px solid var(--color-borde);
+    border-radius: 999px;
+    background: var(--color-blanco);
+    font-size: 11px;
+    color: var(--color-suave);
+}
+
+.in-periodo select {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-azul);
+    cursor: pointer;
+}
+
+.in-periodo select:focus-visible {
+    outline: 2px solid var(--color-azul);
+    outline-offset: 2px;
+}
+
+.in-titulo {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--color-azul);
+}
+
+.in-ayuda {
+    margin: 2px 0 16px;
+    font-size: 13px;
+    color: var(--color-suave);
+}
+
+.in-acento {
+    width: 24px;
+    height: 4px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.in-acento.azul {
+    background: var(--color-azul);
+}
+
+.in-acento.verde {
+    background: var(--color-verde);
+}
+
+.in-acento.amarillo {
+    background: var(--color-amarillo);
+}
+
+.in-etiqueta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-suave);
+}
+
+.in-valor {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 12px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-azul);
+}
+
+.in-valor--apagado {
+    color: #b6bdd2;
+}
+
+.in-chip {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #e9eefb;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-azul);
+}
+
+.in-detalle {
+    font-size: 12px;
+    color: var(--color-suave);
+}
+
+.in-pista {
+    display: flex;
+    height: 6px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: #e9ecf5;
+    overflow: hidden;
+}
+
+.in-tramo.azul {
+    background: var(--color-azul);
+}
+
+.in-tramo.amarillo {
+    background: var(--color-amarillo);
+}
+
+.in-leyenda {
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--color-suave);
+}
+
+.in-punto {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-radius: 50%;
+}
+
+.in-punto.azul {
+    background: var(--color-azul);
+}
+
+.in-punto.amarillo {
+    background: var(--color-amarillo);
+}
+
+.in-vacio {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 160px;
+    padding: 16px 20px;
+    border: 1.5px dashed var(--color-borde);
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--color-suave);
+}
+
+.in-anillo {
+    flex: 0 0 96px;
+    height: 96px;
+    border: 14px solid #e9ecf5;
+    border-radius: 50%;
+}
+
+.in-atencion {
+    display: grid;
+    gap: 10px;
+}
+
+.in-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f4f6fb;
+    color: var(--color-texto);
+    text-decoration: none;
+}
+
+a.in-item:hover {
+    background: #e9eefb;
+}
+
+a.in-item:focus-visible {
+    outline: 2px solid var(--color-azul);
+    outline-offset: 2px;
+}
+
+.in-item--apagado {
+    opacity: 0.7;
+}
+
+.in-numero {
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.in-numero.amarillo {
+    background: var(--color-amarillo);
+    color: var(--color-texto);
+}
+
+.in-numero.azul {
+    background: var(--color-azul);
+}
+
+.in-numero.verde {
+    background: var(--color-verde);
+}
+
+.in-numero.apagado {
+    background: #d5dae8;
+}
+
+.in-item-texto {
+    display: grid;
+    flex: 1;
+    font-size: 12px;
+    color: var(--color-suave);
+}
+
+.in-item-texto strong {
+    font-size: 13px;
+    color: var(--color-texto);
+}
+
+.in-flecha {
+    font-size: 22px;
+    color: var(--color-suave);
+}
+
+.in-total {
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--color-suave);
+}
+
+.in-total strong {
+    margin-right: 4px;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--color-azul);
+}
+
+.in-apilada {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    margin-bottom: 16px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.in-areas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.in-areas li {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: var(--color-texto);
+}
+
+.in-areas li span {
+    flex: 1;
+}

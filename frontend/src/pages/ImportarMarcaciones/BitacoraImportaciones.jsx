@@ -6,6 +6,7 @@ const ZONA = 'America/Guayaquil'
 const TIPOS = {
   marcaciones: 'Marcaciones',
   permisos: 'Permisos y ausencias',
+  horas_extra: 'Horas extra',
 }
 
 const RESULTADO = {
@@ -25,10 +26,14 @@ const TEXTOS_CARGA = {
     ultima: 'Última carga de permisos',
     cola: '',
   },
+  horas_extra: {
+    vacio: 'Sube el reporte de horas extra de Z-BioTime para empezar.',
+    ultima: 'Última carga de horas extra',
+    cola: '',
+  },
 }
 
-const soloDia = (fecha) =>
-  new Date(fecha).toLocaleDateString('en-CA', { timeZone: ZONA })
+const soloDia = (fecha) => new Date(fecha).toLocaleDateString('en-CA', { timeZone: ZONA })
 
 const hora = (fecha) =>
   new Date(fecha).toLocaleTimeString('es-EC', {
@@ -98,12 +103,16 @@ export default function BitacoraImportaciones({ importaciones }) {
           <tbody>
             {importaciones === null && (
               <tr>
-                <td colSpan={7} className="bi-vacio">Cargando...</td>
+                <td colSpan={7} className="bi-vacio">
+                  Cargando...
+                </td>
               </tr>
             )}
             {importaciones && importaciones.length === 0 && (
               <tr>
-                <td colSpan={7} className="bi-vacio">Todavía no hay importaciones.</td>
+                <td colSpan={7} className="bi-vacio">
+                  Todavía no hay importaciones.
+                </td>
               </tr>
             )}
             {importaciones &&
@@ -111,10 +120,14 @@ export default function BitacoraImportaciones({ importaciones }) {
                 const [texto, clase] = RESULTADO[i.estado] || ['Fallida', 'error']
                 return (
                   <tr key={i.id}>
-                    <td className="bi-fecha">{diaLargo(i.fechaHora)} {hora(i.fechaHora)}</td>
+                    <td className="bi-fecha">
+                      {diaLargo(i.fechaHora)} {hora(i.fechaHora)}
+                    </td>
                     <td>{i.usuario}</td>
                     <td>{TIPOS[i.tipo] ?? i.tipo}</td>
-                    <td><span className={`bi-chip ${clase}`}>{texto}</span></td>
+                    <td>
+                      <span className={`bi-chip ${clase}`}>{texto}</span>
+                    </td>
                     <td>{i.leidas}</td>
                     <td>{i.importadas}</td>
                     <td>{i.descartadas}</td>

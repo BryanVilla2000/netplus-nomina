@@ -10,17 +10,32 @@ async function sincronizarCatalogo(
   nombreRecibido,
   nombreProvisional
 ) {
-  const existente = await trx(tabla)
-    .where({ codigo })
-    .first();
-
+  const codigoNormalizado = normalizarTexto(codigo);
   const nombre = normalizarTexto(nombreRecibido);
+
+  let existente = null;
+
+  if (codigoNormalizado) {
+    existente = await trx(tabla)
+      .where({ codigo: codigoNormalizado })
+      .first();
+  }
+
+  if (!existente && nombre) {
+    existente = await trx(tabla)
+      .whereRaw('lower(nombre) = lower(?)', [nombre])
+      .first();
+  }
 
   const nombreFinal =
     nombre || existente?.nombre || nombreProvisional;
 
+  if (!nombreFinal) {
+    throw new Error(`El nombre para ${tabla} es obligatorio`);
+  }
+
   const conflicto = await trx(tabla)
-    .where({ nombre: nombreFinal })
+    .whereRaw('lower(nombre) = lower(?)', [nombreFinal])
     .modify((consulta) => {
       if (existente) {
         consulta.whereNot({ id: existente.id });
@@ -35,10 +50,20 @@ async function sincronizarCatalogo(
   }
 
   if (existente) {
+    const cambios = {};
+
     if (existente.nombre !== nombreFinal) {
+      cambios.nombre = nombreFinal;
+    }
+
+    if (!existente.codigo && codigoNormalizado) {
+      cambios.codigo = codigoNormalizado;
+    }
+
+    if (Object.keys(cambios).length > 0) {
       await trx(tabla)
         .where({ id: existente.id })
-        .update({ nombre: nombreFinal });
+        .update(cambios);
     }
 
     return existente.id;
@@ -46,7 +71,7 @@ async function sincronizarCatalogo(
 
   const [nuevo] = await trx(tabla)
     .insert({
-      codigo,
+      codigo: codigoNormalizado || null,
       nombre: nombreFinal,
     })
     .returning('id');
@@ -57,9 +82,12 @@ async function sincronizarCatalogo(
 async function sincronizarEmpleado(trx, datos) {
   const empleadoId = normalizarTexto(datos.empleadoId);
   const nombres = normalizarTexto(datos.nombres);
+  const apellidos = normalizarTexto(datos.apellidos);
 
   if (!empleadoId || !nombres) {
-    throw new Error('El ID y los nombres del empleado son obligatorios');
+    throw new Error(
+      'El ID y los nombres del empleado son obligatorios'
+    );
   }
 
   const departamentoId = await sincronizarCatalogo(
@@ -83,20 +111,28 @@ async function sincronizarEmpleado(trx, datos) {
     .first();
 
   if (existente) {
-    const cambio =
-      existente.nombres !== nombres ||
-      existente.departamento_id !== departamentoId ||
-      existente.cargo_id !== cargoId;
+    const cambios = {};
 
-    if (cambio) {
+    if (existente.nombres !== nombres) {
+      cambios.nombres = nombres;
+    }
+
+    if (existente.apellidos !== (apellidos || null)) {
+      cambios.apellidos = apellidos || null;
+    }
+
+    if (existente.departamento_id !== departamentoId) {
+      cambios.departamento_id = departamentoId;
+    }
+
+    if (existente.cargo_id !== cargoId) {
+      cambios.cargo_id = cargoId;
+    }
+
+    if (Object.keys(cambios).length > 0) {
       await trx('empleados')
         .where({ id: existente.id })
-        .update({
-          nombres,
-          departamento_id: departamentoId,
-          cargo_id: cargoId,
-          actualizado_en: trx.fn.now(),
-        });
+        .update(cambios);
     }
 
     return existente.id;
@@ -106,6 +142,7 @@ async function sincronizarEmpleado(trx, datos) {
     .insert({
       codigo_biometrico: empleadoId,
       nombres,
+      apellidos: apellidos || null,
       departamento_id: departamentoId,
       cargo_id: cargoId,
     })
