@@ -1,6 +1,7 @@
 const config = require('./config/config');
 const db = require('./config/db');
 const app = require('./app');
+const { cerrarImportacionesInterrumpidas } = require('./services/importacionesService');
 
 async function iniciar() {
   try {
@@ -9,6 +10,11 @@ async function iniciar() {
     console.error('No se pudo conectar a la base de datos:', error.message);
     console.error('¿Está encendido el contenedor?  docker start netplus_db');
     process.exit(1);
+  }
+
+  const interrumpidas = await cerrarImportacionesInterrumpidas(db);
+  if (interrumpidas > 0) {
+    console.warn(`Se marcaron ${interrumpidas} importaciones interrumpidas como fallidas`);
   }
 
   const servidor = app.listen(config.PORT, () => {
