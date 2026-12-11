@@ -192,7 +192,8 @@ async function reporteDiario(req, res) {
     tipoDia: dia.tipo,
     resumen: {
       conMarcacion,
-      justificadas: filas.length - conMarcacion - posiblesFaltas,
+      justificadas: filas.filter((f) => f.estado === 'permiso' || f.estado === 'vacaciones').length,
+      diaNoLaborable: filas.filter((f) => f.estado === 'feriado' || f.estado === 'fin_semana').length,
       sinMarcacion: posiblesFaltas,
       incompletas: filas.filter((f) => f.estado === 'incompleta').length,
     },

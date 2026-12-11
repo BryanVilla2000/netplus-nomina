@@ -12,6 +12,7 @@ export default function ReporteDiario() {
   const resumen = reporte.datos?.resumen ?? {
     conMarcacion: 0,
     justificadas: 0,
+    diaNoLaborable: 0,
     sinMarcacion: 0,
     incompletas: 0,
   }
@@ -26,7 +27,7 @@ export default function ReporteDiario() {
       />
       <section className="app__contenido">
         <FiltrosDiario {...reporte} />
-        <ResumenDiario resumen={resumen} />
+        <ResumenDiario resumen={resumen} tipoDia={reporte.datos?.tipoDia} />
         <TablaAsistencia
           cargando={reporte.cargando}
           error={reporte.error}
