@@ -81,7 +81,9 @@ export function EstadoCarga({ importaciones, tipo = 'marcaciones' }) {
   )
 }
 
-export default function BitacoraImportaciones({ importaciones }) {
+export default function BitacoraImportaciones({ importaciones: todas, tipos }) {
+  const importaciones = todas && tipos ? todas.filter((i) => tipos.includes(i.tipo)) : todas
+
   return (
     <section className="bi-tarjeta">
       <h2 className="bi-titulo">Bitácora de importaciones</h2>

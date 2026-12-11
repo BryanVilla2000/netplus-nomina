@@ -37,7 +37,7 @@ export default function useCargaExcel(ruta, alTerminar, deshabilitada = false) {
     datos.append('archivo', archivo)
     try {
       const respuesta = await importarArchivo(ruta, datos)
-      setResultado(respuesta.resultado)
+      setResultado({ ...respuesta.resultado, nombreArchivo: archivo.name })
       setArchivo(null)
       alTerminar?.()
     } catch (fallo) {

@@ -1,6 +1,7 @@
 import Encabezado from '../../components/Encabezado/Encabezado'
 import { useImportaciones } from '../../hooks/useImportaciones'
 import useCargaExcel from '../../hooks/useCargaExcel'
+import ZonaArchivo from '../../components/ZonaArchivo/ZonaArchivo'
 import BitacoraImportaciones, { EstadoCarga } from '../ImportarMarcaciones/BitacoraImportaciones'
 
 export default function PermisosHorasExtra() {
@@ -35,7 +36,7 @@ export default function PermisosHorasExtra() {
           </div>
         </div>
 
-        <BitacoraImportaciones importaciones={importaciones} />
+        <BitacoraImportaciones importaciones={importaciones} tipos={['permisos', 'horas_extra']} />
       </section>
     </>
   )
@@ -58,49 +59,22 @@ function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
   return (
     <div className="card panel-tarjeta h-100">
       <div className="card-body p-4">
-        <label
-          className={`d-block text-center border border-2 rounded-3 p-4 ${
-            arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-          }`}
-          style={{
-            borderStyle: 'dashed',
-            cursor: deshabilitada ? 'not-allowed' : 'pointer',
-            opacity: deshabilitada ? 0.6 : 1,
-          }}
-          onDragOver={(e) => {
-            e.preventDefault()
-            if (!deshabilitada) setArrastrando(true)
-          }}
-          onDragLeave={() => setArrastrando(false)}
-          onDrop={alSoltar}
-        >
-          <input
-            type="file"
-            accept=".xlsx"
-            className="d-none"
-            disabled={deshabilitada}
-            onChange={(e) => {
-              elegir(e.target.files[0])
-              e.target.value = ''
-            }}
-          />
-          <p className="fw-bold fs-5 mb-1">{titulo}</p>
-          {archivo ? (
-            <>
-              <p className="fw-semibold mb-1">{archivo.name}</p>
-              <p className="text-secondary small mb-0">
-                {(archivo.size / 1024 / 1024).toFixed(2)} MB
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-secondary small mb-1">{ayuda}</p>
-              <p className="text-secondary small mb-0">
-                {deshabilitada ? 'Próximamente' : `Formato .xlsx, máximo ${maxMb} MB`}
-              </p>
-            </>
-          )}
-        </label>
+        <ZonaArchivo
+          titulo={titulo}
+          ayuda={ayuda}
+          detalle={
+            deshabilitada
+              ? 'Próximamente'
+              : `Arrastra el archivo o haz clic para elegirlo · .xlsx, máximo ${maxMb} MB`
+          }
+          archivo={archivo}
+          arrastrando={arrastrando}
+          setArrastrando={setArrastrando}
+          alSoltar={alSoltar}
+          elegir={elegir}
+          enviando={enviando}
+          deshabilitada={deshabilitada}
+        />
 
         {error && (
           <div className="alert alert-danger mt-3 mb-0" role="alert">
@@ -133,8 +107,8 @@ function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
               role="status"
             >
               {resultado.errores > 0
-                ? 'La importación terminó, pero algunas filas tuvieron errores.'
-                : 'Importación completada correctamente.'}
+                ? `La importación de «${resultado.nombreArchivo}» terminó, pero algunas filas tuvieron errores.`
+                : `«${resultado.nombreArchivo}» se importó correctamente.`}
             </div>
             <div className="row g-2 text-center">
               <Dato titulo="Filas leídas" valor={resultado.totalRegistros} />

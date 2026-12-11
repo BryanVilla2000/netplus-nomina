@@ -1,5 +1,6 @@
 import Encabezado from '../../components/Encabezado/Encabezado'
 import useImportarMarcaciones from '../../hooks/useImportarMarcaciones'
+import ZonaArchivo from '../../components/ZonaArchivo/ZonaArchivo'
 import BitacoraImportaciones, { EstadoCarga } from './BitacoraImportaciones'
 
 export default function ImportarMarcaciones() {
@@ -29,43 +30,15 @@ export default function ImportarMarcaciones() {
 
         <div className="card panel-tarjeta">
           <div className="card-body p-4">
-            <label
-              className={`d-block text-center border border-2 rounded-3 p-5 ${
-                arrastrando ? 'border-primary bg-primary-subtle' : 'border-secondary-subtle'
-              }`}
-              style={{ borderStyle: 'dashed', cursor: 'pointer' }}
-              onDragOver={(e) => {
-                e.preventDefault()
-                setArrastrando(true)
-              }}
-              onDragLeave={() => setArrastrando(false)}
-              onDrop={alSoltar}
-            >
-              <input
-                type="file"
-                accept=".xlsx"
-                className="d-none"
-                onChange={(e) => {
-                  elegir(e.target.files[0])
-                  e.target.value = '' // así se puede volver a elegir el mismo archivo
-                }}
-              />
-              {archivo ? (
-                <>
-                  <p className="fw-semibold mb-1">{archivo.name}</p>
-                  <p className="text-secondary small mb-0">
-                    {(archivo.size / 1024 / 1024).toFixed(2)} MB
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="fw-semibold mb-1">
-                    Arrastra el archivo aquí o haz clic para elegirlo
-                  </p>
-                  <p className="text-secondary small mb-0">Solo .xlsx, máximo 30 MB</p>
-                </>
-              )}
-            </label>
+            <ZonaArchivo
+              detalle="Solo .xlsx, máximo 30 MB"
+              archivo={archivo}
+              arrastrando={arrastrando}
+              setArrastrando={setArrastrando}
+              alSoltar={alSoltar}
+              elegir={elegir}
+              enviando={enviando}
+            />
 
             {error && (
               <div className="alert alert-danger mt-3 mb-0" role="alert">
@@ -98,8 +71,8 @@ export default function ImportarMarcaciones() {
                   role="status"
                 >
                   {resultado.errores > 0
-                    ? 'La importación terminó, pero algunas filas tuvieron errores.'
-                    : 'Importación completada correctamente.'}
+                    ? `La importación de «${resultado.nombreArchivo}» terminó, pero algunas filas tuvieron errores.`
+                    : `«${resultado.nombreArchivo}» se importó correctamente.`}
                 </div>
               )}
               <div className="row g-3 text-center">
@@ -112,7 +85,7 @@ export default function ImportarMarcaciones() {
           </div>
         </div>
 
-        <BitacoraImportaciones importaciones={importaciones} />
+        <BitacoraImportaciones importaciones={importaciones} tipos={['marcaciones']} />
       </section>
     </>
   )
