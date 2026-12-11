@@ -1,0 +1,67 @@
+# Levanta todo el sistema: base de datos, API y pantallas.
+#   1) cp backend/.env.example backend/.env   (y completar los valores)
+#   2) docker compose up -d --build
+#   3) abrir http://localhost:5173
+#
+# Toda la configuración sale de backend/.env: la base de datos se crea con
+# DB_USER, DB_PASSWORD y DB_NAME, y el backend aplica las migraciones y las
+# semillas cada vez que arranca.
+name: netplus-nomina
+
+services:
+  db:
+    image: postgres:18
+    container_name: netplus_nomina_db
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      TZ: America/Guayaquil
+      PGTZ: America/Guayaquil
+    # La imagen de Postgres espera POSTGRES_*; se toman de las variables DB_* del .env
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        export POSTGRES_USER="$$DB_USER" POSTGRES_PASSWORD="$$DB_PASSWORD" POSTGRES_DB="$$DB_NAME";
+        exec docker-entrypoint.sh postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$DB_USER\" -d \"$$DB_NAME\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - datos_db:/var/lib/postgresql
+    # Accesible solo desde tu equipo en el puerto 5433, para el modo desarrollo
+    # (npm run dev) o para conectarte con pgAdmin/DBeaver
+    ports:
+      - "127.0.0.1:5433:5432"
+
+  backend:
+    build: ./backend
+    container_name: netplus_nomina_backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      TZ: America/Guayaquil
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:4000/api
+    container_name: netplus_nomina_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  datos_db:

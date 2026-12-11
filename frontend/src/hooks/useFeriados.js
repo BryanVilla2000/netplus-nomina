@@ -63,6 +63,10 @@ export default function useFeriados() {
       setGuardando(false)
     }
   }
+  function pedirEliminar(feriado) {
+    setErrorEliminar('')
+    setPorEliminar(feriado)
+  }
   async function eliminar() {
     setEliminando(true)
     setErrorEliminar('')
@@ -97,6 +101,7 @@ export default function useFeriados() {
     visibles,
     abrirNuevo,
     abrirEdicion,
+    pedirEliminar,
     guardar,
     eliminar,
   }

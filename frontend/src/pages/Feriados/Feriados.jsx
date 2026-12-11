@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Encabezado from '../../components/Encabezado/Encabezado'
 import useFeriados from '../../hooks/useFeriados'
 import { diaCorto } from '../../utils/fechas'
@@ -23,6 +24,7 @@ export default function Feriados() {
     visibles,
     abrirNuevo,
     abrirEdicion,
+    pedirEliminar,
     guardar,
     eliminar,
   } = useFeriados()
@@ -134,10 +136,7 @@ export default function Feriados() {
                           type="button"
                           className="btn btn-sm btn-outline-danger"
                           aria-label={`Eliminar ${f.nombre}`}
-                          onClick={() => {
-                            setErrorEliminar('')
-                            setPorEliminar(f)
-                          }}
+                          onClick={() => pedirEliminar(f)}
                         >
                           Eliminar
                         </button>

@@ -55,7 +55,7 @@ body {
   --bs-btn-active-border-color: #1c2f6c;
   --bs-btn-disabled-bg: var(--color-azul);
   --bs-btn-disabled-border-color: var(--color-azul);
-  --bs-btn-disabled-opacity: 0.9;
+  --bs-btn-disabled-opacity: 0.45;
   --bs-btn-focus-shadow-rgb: 35, 58, 132;
   --bs-btn-padding-x: 16px;
   --bs-btn-padding-y: 16px;

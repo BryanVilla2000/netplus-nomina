@@ -1,4 +1,4 @@
-import Encabezado from '../../components/Encabezado/Encabezado'
+import Encabezado from '../../../components/Encabezado/Encabezado'
 
 export default function Consolidado() {
   return (
