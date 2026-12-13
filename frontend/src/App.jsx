@@ -3,19 +3,20 @@ import { AuthProvider } from './auth/AuthContext'
 import { IrAlInicio, RutaProtegida, SoloInvitados } from './auth/Rutas'
 import Layout from './components/Layout/Layout'
 import { RUTAS_PENDIENTES } from './components/MenuLateral/menu'
-import Consolidado from './pages/PermisosHorasExtra/Consolidado/Consolidado'
-import EnConstruccion from './pages/EnConstruccion/EnConstruccion'
-import ReporteDiario from './pages/ReporteDiario/ReporteDiario'
 import Configuracion from './pages/Configuracion/Configuracion'
-import Inicio from './pages/Inicio/Inicio'
+import EnConstruccion from './pages/EnConstruccion/EnConstruccion'
 import Login from './pages/Login/Login'
+import Inicio from './pages/Inicio/Inicio'
+import Consolidado from './pages/PermisosHorasExtra/Consolidado/Consolidado'
 import ImportarMarcaciones from './pages/ImportarMarcaciones/ImportarMarcaciones'
 import PermisosHorasExtra from './pages/PermisosHorasExtra/PermisosHorasExtra'
+import ReporteDiario from './pages/ReporteDiario/ReporteDiario'
 import Feriados from './pages/Feriados/Feriados'
+import Horarios from './pages/Horarios/Horarios'
+import ImportarHorarios from './pages/Horarios/ImportarHorarios'
+import Solicitudes from './pages/Solicitudes/Solicitudes'
 import Vacaciones from './pages/Vacaciones/Vacaciones'
 import ReporteEmpleados from './pages/ReporteEmpleados/ReporteEmpleados'
-
-
 
 export default function App() {
   return (
@@ -30,7 +31,7 @@ export default function App() {
           }
         />
 
-        {/* Todo lo que lleva menú lateral exige sesión; cada pantalla además exige su permiso */}
+        {/* todo lo del menú lateral necesita sesión */}
         <Route
           element={
             <RutaProtegida>
@@ -38,7 +39,6 @@ export default function App() {
             </RutaProtegida>
           }
         >
-          {/* Panel principal: solo RRHH / DO */}
           <Route
             path="/"
             element={
@@ -47,7 +47,6 @@ export default function App() {
               </RutaProtegida>
             }
           />
-          {/* Reporte por período de corte: RRHH / DO y Contabilidad */}
           <Route
             path="/consolidado"
             element={
@@ -56,7 +55,6 @@ export default function App() {
               </RutaProtegida>
             }
           />
-          {/* Importar marcaciones: solo RRHH / DO */}
           <Route
             path="/importar/marcaciones"
             element={
@@ -65,7 +63,6 @@ export default function App() {
               </RutaProtegida>
             }
           />
-          {/* Importar permisos: solo RRHH / DO */}
           <Route
             path="/importar/permisos"
             element={
@@ -74,7 +71,6 @@ export default function App() {
               </RutaProtegida>
             }
           />
-          {/* Reporte diario: solo RRHH / DO */}
           <Route
             path="/reportes/diario"
             element={
@@ -83,7 +79,6 @@ export default function App() {
               </RutaProtegida>
             }
           />
-          {/* Feriados  */}
           <Route
             path="/feriados"
             element={
@@ -92,8 +87,30 @@ export default function App() {
               </RutaProtegida>
             }
           />
-
-          {/* Vacaciones por empleado: solo RRHH / DO */}
+          <Route
+            path="/importar/horarios"
+            element={
+              <RutaProtegida permiso="importar">
+                <ImportarHorarios />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/horarios"
+            element={
+              <RutaProtegida permiso="ver_panel">
+                <Horarios />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/solicitudes"
+            element={
+              <RutaProtegida permiso="ver_panel">
+                <Solicitudes />
+              </RutaProtegida>
+            }
+          />
           <Route
             path="/reportes/vacaciones"
             element={
@@ -102,8 +119,6 @@ export default function App() {
               </RutaProtegida>
             }
           />
-
-          {/* Marcaciones por empleado: solo RRHH / DO */}
           <Route
             path="/reportes/empleados"
             element={
@@ -113,7 +128,7 @@ export default function App() {
             }
           />
 
-          {/* Pantallas del menú que aún no están implementadas */}
+          {/* las que todavía no están hechas */}
           {RUTAS_PENDIENTES.map((pantalla) => (
             <Route
               key={pantalla.ruta}
@@ -126,7 +141,6 @@ export default function App() {
             />
           ))}
 
-          {/* Configuración de la cuenta: cualquier usuario con sesión */}
           <Route path="/configuracion" element={<Configuracion />} />
 
           <Route path="*" element={<IrAlInicio />} />

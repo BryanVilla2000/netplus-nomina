@@ -7,6 +7,7 @@ const TIPOS = {
   marcaciones: 'Marcaciones',
   permisos: 'Permisos y ausencias',
   horas_extra: 'Horas extra',
+  horarios: 'Horarios',
 }
 
 const RESULTADO = {

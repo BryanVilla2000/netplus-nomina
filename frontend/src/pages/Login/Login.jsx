@@ -54,7 +54,7 @@ export default function Login() {
       <PanelDeMarca />
 
       <main className="login__principal d-flex flex-column flex-grow-1 align-items-center justify-content-center gap-4 p-4">
-        {/* En pantallas pequeñas el panel de marca se oculta: el logo pasa arriba del formulario */}
+        {/* en pantallas chicas se oculta el panel y el logo va arriba */}
         <div className="login__cabecera d-lg-none">
           <div className="logo__tarjeta">
             <img

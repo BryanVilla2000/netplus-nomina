@@ -14,7 +14,7 @@
   --color-error-fondo: #fdecec;
 
   --fuente: 'Proxima Nova', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Variables de Bootstrap apuntando a la marca */
+  /* bootstrap con los colores de la marca */
   --bs-primary: #233a84;
   --bs-primary-rgb: 35, 58, 132;
   --bs-success: #73b542;
@@ -45,7 +45,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---- Botones: azul de la marca, esquinas de 12 px ---- */
+/* botones */
 .btn-primary {
   --bs-btn-bg: var(--color-azul);
   --bs-btn-border-color: var(--color-azul);
@@ -66,7 +66,7 @@ body {
   --bs-btn-border-radius: 12px;
 }
 
-/* ---- Campos de formulario: borde 1.5 px, esquinas de 12 px, error en rojo suave ---- */
+/* campos */
 .form-control {
   padding: 16px;
   border-width: 1.5px;
@@ -107,7 +107,7 @@ body {
   color: var(--color-texto);
 }
 
-/* ---- Alertas: error (rojo) y aviso informativo (azul) ---- */
+/* alertas */
 .alert {
   --bs-alert-padding-x: 14px;
   --bs-alert-padding-y: 12px;

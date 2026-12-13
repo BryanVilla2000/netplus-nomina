@@ -154,11 +154,6 @@
     color: #fff;
 }
 
-.re-estado.parcial {
-    background: #e3e3f0;
-    color: #6b6b8a;
-}
-
 .re-estado.incompleta {
     background: #fde2e2;
     color: #b42318;

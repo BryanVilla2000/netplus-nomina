@@ -43,8 +43,8 @@ async function registrarError(trx, datos) {
   });
 }
 
-// Si el servidor se cae a mitad de una importación, la fila queda en 'procesando'
-// para siempre. Al arrancar no puede haber ninguna en curso, así que se cierran.
+// si el servidor se cae a mitad de una importación se queda en 'procesando',
+// por eso al arrancar se cierran las que quedaron así
 async function cerrarImportacionesInterrumpidas(db) {
   return db('importaciones')
     .where({ estado: 'procesando' })

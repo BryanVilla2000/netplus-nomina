@@ -5,7 +5,6 @@ import './ReporteEmpleados.css'
 
 const ESTADOS = {
   completa: 'Completa',
-  parcial: 'Solo 2 marcaciones',
   incompleta: 'Incompleta',
 }
 

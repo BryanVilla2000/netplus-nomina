@@ -1,11 +1,4 @@
-# Levanta todo el sistema: base de datos, API y pantallas.
-#   1) cp backend/.env.example backend/.env   (y completar los valores)
-#   2) docker compose up -d --build
-#   3) abrir http://localhost:5173
-#
-# Toda la configuración sale de backend/.env: la base de datos se crea con
-# DB_USER, DB_PASSWORD y DB_NAME, y el backend aplica las migraciones y las
-# semillas cada vez que arranca.
+# levanta la base, el backend y el frontend. todo se configura en backend/.env
 name: netplus-nomina
 
 services:
@@ -17,7 +10,7 @@ services:
     environment:
       TZ: America/Guayaquil
       PGTZ: America/Guayaquil
-    # La imagen de Postgres espera POSTGRES_*; se toman de las variables DB_* del .env
+    # postgres pide POSTGRES_*, se arman con los DB_* del .env
     entrypoint:
       - sh
       - -c
@@ -31,8 +24,7 @@ services:
       retries: 20
     volumes:
       - datos_db:/var/lib/postgresql
-    # Accesible solo desde tu equipo en el puerto 5433, para el modo desarrollo
-    # (npm run dev) o para conectarte con pgAdmin/DBeaver
+    # 5433 para npm run dev o pgadmin
     ports:
       - "127.0.0.1:5433:5432"
 

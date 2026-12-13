@@ -5,10 +5,6 @@ function tamano(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }
 
-/**
- * Zona para arrastrar o elegir un Excel. Tiene tres estados visibles:
- * vacía, con archivo listo para importar y subiendo.
- */
 export default function ZonaArchivo({
   titulo,
   ayuda,

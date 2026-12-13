@@ -15,7 +15,7 @@
   background: rgba(35, 58, 132, 0.06);
 }
 
-/* Archivo elegido: borde sólido verde para que se note a simple vista */
+/* ya hay archivo elegido */
 .za--lista {
   border-style: solid;
   border-color: var(--color-verde);
