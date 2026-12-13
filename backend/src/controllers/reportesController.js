@@ -1,6 +1,7 @@
 const { z } = require('zod');
 const db = require('../config/db');
 const ErrorNegocio = require('../utils/ErrorNegocio');
+const marcacionesEsperadas = require('../utils/marcacionesEsperadas');
 
 const esquemaDiario = z.object({
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha debe tener el formato AAAA-MM-DD').optional(),
@@ -62,6 +63,18 @@ async function tipoDeDia(fecha) {
   return { tipo: 'laborable', detalle: null };
 }
 
+// estado de quien no marcó: el feriado manda; luego el horario (día libre o día de trabajo).
+// Si ese día hay horarios cargados y la persona no tiene, no estaba trabajando (aún no entraba
+// o ya salió): queda "sin horario" y no cuenta como posible falta.
+// Sin horarios cargados ese día se usa el tipo de día.
+function estadoSinMarcacion(tipoDia, horario, justificado, hayHorarios) {
+  if (tipoDia === 'feriado') return 'feriado';
+  if (horario?.libre) return 'libre';
+  if (!horario && hayHorarios) return justificado ?? 'sin_horario';
+  if (!horario && tipoDia !== 'laborable') return tipoDia;
+  return justificado ?? 'sin_marcacion';
+}
+
 async function reporteDiario(req, res) {
   const datos = esquemaDiario.safeParse(req.query);
 
@@ -107,12 +120,25 @@ async function reporteDiario(req, res) {
     empleado.segundos.push(Number(marca.segundos));
   }
 
+  const dia = await tipoDeDia(fecha);
+
+  // las marcaciones esperadas salen del horario de cada colaborador (2 por tramo);
+  // sin horario cargado: 4 en día laborable y 2 en fin de semana o feriado
+  const horarios = new Map(
+    (await db('horarios').where({ fecha }).select('empleado_id', 'libre', 'entrada_1', 'entrada_2')).map((h) => [
+      h.empleado_id,
+      h,
+    ])
+  );
+  const laborable = dia.tipo === 'laborable';
+  const esperadasDe = (id) => marcacionesEsperadas(horarios.get(id), laborable);
+
   const filas = [];
 
   for (const e of porEmpleado.values()) {
     const cantidad = e.horas.length;
 
-    // se suman las parejas entrada-salida; si sobra una marcación, el día queda incompleto
+    // se suman las parejas entrada-salida; si sobra una marcación o faltan, el día queda incompleto
     let minutos = 0;
     for (let i = 0; i + 1 < cantidad; i += 2) {
       minutos += Math.round((e.segundos[i + 1] - e.segundos[i]) / 60);
@@ -127,11 +153,10 @@ async function reporteDiario(req, res) {
       salida: cantidad >= 2 ? e.horas[cantidad - 1] : null,
       minutosTrabajados: cantidad >= 2 ? minutos : null,
       marcaciones: cantidad,
-      estado: cantidad % 2 === 0 ? 'presente' : 'incompleta',
+      esperadas: esperadasDe(e.empleadoId),
+      estado: cantidad % 2 === 0 && cantidad >= esperadasDe(e.empleadoId) ? 'presente' : 'incompleta',
     });
   }
-
-  const dia = await tipoDeDia(fecha);
 
   const justificados = new Map();
   const permisos = await db('permisos as p')
@@ -172,7 +197,13 @@ async function reporteDiario(req, res) {
       salida: null,
       minutosTrabajados: null,
       marcaciones: 0,
-      estado: dia.tipo !== 'laborable' ? dia.tipo : (justificados.get(e.empleado_id) ?? 'sin_marcacion'),
+      esperadas: esperadasDe(e.empleado_id),
+      estado: estadoSinMarcacion(
+        dia.tipo,
+        horarios.get(e.empleado_id),
+        justificados.get(e.empleado_id),
+        horarios.size > 0
+      ),
       detalle: dia.tipo === 'feriado' ? dia.detalle : null,
     });
   }

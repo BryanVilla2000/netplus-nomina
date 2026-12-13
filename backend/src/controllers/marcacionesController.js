@@ -89,8 +89,8 @@ async function importarMarcaciones(req, res, next) {
           registrarError(trx, {
             importacionId,
             numeroFila: fila.numeroFila,
-            mensaje: mensajeDeError(error),
-            datos: fila.datos,
+            mensaje: `Hoja ${fila.hoja}: ${mensajeDeError(error)}`,
+            datos: { hoja: fila.hoja, ...fila.datos },
           })
         );
       }
@@ -114,6 +114,7 @@ async function importarMarcaciones(req, res, next) {
       mensaje: 'Importación procesada',
       resultado: {
         importacionId,
+        totalHojas: resultadoExcel.totalHojas,
         totalRegistros: resultadoExcel.totalFilas,
         procesados,
         errores,

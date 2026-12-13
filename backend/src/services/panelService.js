@@ -1,37 +1,23 @@
 const db = require('../config/db');
+const {
+  sumarDias,
+  esFinDeSemana,
+  sumarMeses,
+  periodoDeMes,
+  mesDelPeriodo,
+  recorrerDias,
+} = require('../utils/periodo');
+const {
+  asistenciaDelPeriodo,
+  indicadores,
+  minutosPorTrabajar,
+  TOLERANCIA_MINUTOS,
+} = require('./asistenciaService');
+const { rotacion } = require('./rotacionService');
 
 const TIPOS_SUPLEMENTARIAS = ['Hora Suplementaria'];
 const TIPOS_EXTRAORDINARIAS = ['Horas extras'];
 const HORAS_POR_DIA = 8;
-
-function dosDigitos(numero) {
-  return String(numero).padStart(2, '0');
-}
-
-function sumarMeses(mes, cantidad) {
-  const [anio, numero] = mes.split('-').map(Number);
-  const indice = anio * 12 + (numero - 1) + cantidad;
-  return `${Math.floor(indice / 12)}-${dosDigitos((indice % 12) + 1)}`;
-}
-
-function periodoDeMes(mes) {
-  return {
-    mes,
-    desde: `${sumarMeses(mes, -1)}-21`,
-    hasta: `${mes}-20`,
-  };
-}
-
-function sumarDias(texto, cantidad) {
-  const fecha = new Date(`${texto}T00:00:00Z`);
-  fecha.setUTCDate(fecha.getUTCDate() + cantidad);
-  return fecha.toISOString().slice(0, 10);
-}
-
-function esFinDeSemana(texto) {
-  const dia = new Date(`${texto}T00:00:00Z`).getUTCDay();
-  return dia === 0 || dia === 6;
-}
 
 async function hoyEcuador() {
   const { rows } = await db.raw(
@@ -39,11 +25,6 @@ async function hoyEcuador() {
   );
 
   return rows[0].hoy;
-}
-
-function mesDelPeriodoActual(hoy) {
-  const mes = hoy.slice(0, 7);
-  return Number(hoy.slice(8, 10)) <= 20 ? mes : sumarMeses(mes, 1);
 }
 
 async function diasLaborables(periodo) {
@@ -54,7 +35,7 @@ async function diasLaborables(periodo) {
   const noLaborables = new Set(feriados.map((f) => f.fecha));
   const dias = new Set();
 
-  for (let dia = periodo.desde; dia <= periodo.hasta; dia = sumarDias(dia, 1)) {
+  for (const dia of recorrerDias(periodo.desde, periodo.hasta)) {
     if (!esFinDeSemana(dia) && !noLaborables.has(dia)) dias.add(dia);
   }
 
@@ -130,7 +111,7 @@ async function ausentismo(periodo, laborables, totalEmpleados) {
       const desde = fila.inicio > periodo.desde ? fila.inicio : periodo.desde;
       const hasta = fila.fin < periodo.hasta ? fila.fin : periodo.hasta;
 
-      for (let dia = desde; dia <= hasta; dia = sumarDias(dia, 1)) {
+      for (const dia of recorrerDias(desde, hasta)) {
         if (laborables.has(dia)) horas += HORAS_POR_DIA;
       }
     }
@@ -151,10 +132,12 @@ async function ausentismo(periodo, laborables, totalEmpleados) {
   };
 }
 
-async function headcount() {
+// personal activo por área; no cuenta a quien ya dejó de trabajar
+async function headcount(bajas) {
   const filas = await db('empleados as e')
     .leftJoin('departamentos as d', 'd.id', 'e.departamento_id')
     .where('e.activo', true)
+    .whereNotIn('e.id', [...bajas.keys()])
     .select(db.raw("coalesce(d.nombre, 'Sin departamento') as area"))
     .count({ total: '*' })
     .groupByRaw("coalesce(d.nombre, 'Sin departamento')")
@@ -163,15 +146,24 @@ async function headcount() {
   return filas.map((f) => ({ area: f.area, total: Number(f.total) }));
 }
 
-async function marcacionesIncompletas(periodo) {
+// un día queda incompleto si sobra una marcación o si no llega a las esperadas por su horario
+// (2 por tramo); sin horario cargado: 4 en día laborable y 2 en fin de semana o feriado
+async function marcacionesIncompletas(periodo, laborables) {
   const { rows } = await db.raw(
     `select count(*) as total from (
-       select 1 from marcaciones
-       where fecha_hora >= ?::date and fecha_hora < (?::date + 1)
-       group by empleado_id, fecha_hora::date
+       select 1 from marcaciones m
+       left join horarios h on h.empleado_id = m.empleado_id and h.fecha = m.fecha_hora::date
+       where m.fecha_hora >= ?::date and m.fecha_hora < (?::date + 1)
+       group by m.empleado_id, m.fecha_hora::date, h.libre, h.entrada_1, h.entrada_2
        having count(*) % 2 = 1
+           or count(*) < case
+                when h.entrada_2 is not null and not h.libre then 4
+                when h.entrada_1 is not null and not h.libre then 2
+                when m.fecha_hora::date = any(?::date[]) then 4
+                else 2
+              end
      ) dias`,
-    [periodo.desde, periodo.hasta]
+    [periodo.desde, periodo.hasta, [...laborables]]
   );
 
   return Number(rows[0].total);
@@ -206,7 +198,7 @@ async function ultimasCargas() {
     .max({ cuando: 'creado_en' })
     .groupBy('tipo');
 
-  const cargas = { marcaciones: null, permisos: null, horas_extra: null };
+  const cargas = { marcaciones: null, permisos: null, horas_extra: null, horarios: null };
 
   for (const fila of filas) {
     if (fila.tipo in cargas) cargas[fila.tipo] = fila.cuando;
@@ -215,22 +207,122 @@ async function ultimasCargas() {
   return cargas;
 }
 
+// primer y último día con marcaciones cargadas: fuera de ese rango no se puede evaluar asistencia
+async function rangoConDatos() {
+  const { rows } = await db.raw(
+    `select to_char(min(fecha_hora), 'YYYY-MM-DD') as primero,
+            to_char(max(fecha_hora), 'YYYY-MM-DD') as ultimo
+       from marcaciones`
+  );
+  return rows[0];
+}
+
+// meta del período: 160 horas, o las horas planificadas si su jornada es más corta (medio tiempo)
+const HORAS_MINIMAS = 160;
+
+async function empleadosConNombre(ids) {
+  const filas = await db('empleados as e')
+    .leftJoin('departamentos as d', 'd.id', 'e.departamento_id')
+    .whereIn('e.id', ids)
+    .select(
+      'e.id',
+      'e.codigo_biometrico',
+      db.raw("trim(concat_ws(' ', e.nombres, e.apellidos)) as nombre"),
+      db.raw("coalesce(d.nombre, 'Sin departamento') as area")
+    );
+  return new Map(filas.map((f) => [f.id, f]));
+}
+
+// asistencia, puntualidad, atrasos y colaboradores bajo las 160 horas del período
+async function asistencia(periodo, anterior, bajas, datos, hoy) {
+  const { primero, ultimo: ultimoDia } = datos;
+  const hayHorarios = await db('horarios')
+    .whereBetween('fecha', [periodo.desde, periodo.hasta])
+    .first('id');
+
+  if (!hayHorarios || !ultimoDia || ultimoDia < periodo.desde) {
+    return { disponible: false };
+  }
+
+  const corte = (p) => ({
+    desde: primero > p.desde ? primero : p.desde,
+    hasta: ultimoDia < p.hasta ? ultimoDia : p.hasta,
+  });
+  const conDatos = (p) => corte(p).desde <= corte(p).hasta;
+  const [actual, previo, pendiente, planificado] = await Promise.all([
+    asistenciaDelPeriodo(corte(periodo), bajas),
+    conDatos(anterior) ? asistenciaDelPeriodo(corte(anterior), bajas) : [],
+    minutosPorTrabajar(sumarDias(corte(periodo).hasta, 1), periodo.hasta),
+    minutosPorTrabajar(periodo.desde, periodo.hasta),
+  ]);
+
+  const ahora = indicadores(actual);
+  const antes = indicadores(previo);
+  const diferencia = (a, b) => (a === null || b === null ? null : Math.round((a - b) * 10) / 10);
+
+  // con el período abierto se proyecta: lo trabajado más lo que aún tiene planificado
+  const cerrado = hoy > periodo.hasta;
+  const bajoMinimo = actual.filter(
+    (r) =>
+      r.planificados > 0 &&
+      r.minutosTrabajados + (cerrado ? 0 : (pendiente.get(r.empleadoId) ?? 0)) <
+        Math.min(HORAS_MINIMAS * 60, planificado.get(r.empleadoId) ?? 0)
+  );
+
+  const masAtrasados = actual
+    .filter((r) => r.atrasos > 0)
+    .sort((a, b) => b.minutosAtraso - a.minutosAtraso || b.atrasos - a.atrasos)
+    .slice(0, 5);
+  const nombres = await empleadosConNombre(masAtrasados.map((r) => r.empleadoId));
+
+  return {
+    disponible: true,
+    toleranciaMinutos: TOLERANCIA_MINUTOS,
+    hasta: corte(periodo).hasta,
+    asistenciaPct: ahora.asistenciaPct,
+    asistenciaDiferencia: diferencia(ahora.asistenciaPct, antes.asistenciaPct),
+    puntualidadPct: ahora.puntualidadPct,
+    puntualidadDiferencia: diferencia(ahora.puntualidadPct, antes.puntualidadPct),
+    atrasos: { cantidad: ahora.atrasos, minutos: ahora.minutosAtraso },
+    masAtrasados: masAtrasados.map((r) => {
+      const e = nombres.get(r.empleadoId);
+      return {
+        empleadoId: r.empleadoId,
+        codigo: e.codigo_biometrico,
+        nombre: e.nombre,
+        area: e.area,
+        atrasos: r.atrasos,
+        minutos: r.minutosAtraso,
+      };
+    }),
+    menosDe160: { total: bajoMinimo.length, cerrado },
+  };
+}
+
 async function obtenerPanel(mesPedido) {
   const hoy = await hoyEcuador();
-  const mesActual = mesDelPeriodoActual(hoy);
+  const mesActual = mesDelPeriodo(hoy);
   const periodo = periodoDeMes(mesPedido ?? mesActual);
+  const anterior = periodoDeMes(sumarMeses(periodo.mes, -1));
 
-  const [laborables, areas] = await Promise.all([diasLaborables(periodo), headcount()]);
+  const [laborables, rotacionPersonal, datos] = await Promise.all([
+    diasLaborables(periodo),
+    rotacion(periodo, anterior),
+    rangoConDatos(),
+  ]);
+  const { bajas, ...indiceRotacion } = rotacionPersonal;
+  const areas = await headcount(bajas);
   const totalEmpleados = areas.reduce((suma, a) => suma + a.total, 0);
 
-  const [extra, ausencias, incompletas, pendientesPermisos, conVacaciones, cargas] =
+  const [extra, ausencias, incompletas, pendientesPermisos, conVacaciones, cargas, puntualidad] =
     await Promise.all([
       horasExtra(periodo),
       ausentismo(periodo, laborables, totalEmpleados),
-      marcacionesIncompletas(periodo),
+      marcacionesIncompletas(periodo, laborables),
       permisosPendientes(periodo),
       colaboradoresConVacaciones(periodo),
       ultimasCargas(),
+      asistencia(periodo, anterior, bajas, datos, hoy),
     ]);
 
   return {
@@ -239,6 +331,8 @@ async function obtenerPanel(mesPedido) {
     cargas,
     horasExtra: extra,
     ausentismo: ausencias,
+    asistencia: puntualidad,
+    rotacion: indiceRotacion,
     atencion: {
       marcacionesIncompletas: incompletas,
       solicitudesPendientes: {
@@ -247,6 +341,8 @@ async function obtenerPanel(mesPedido) {
         total: pendientesPermisos + extra.pendientes,
       },
       colaboradoresConVacaciones: conVacaciones,
+      menosDe160: puntualidad.disponible ? puntualidad.menosDe160 : null,
+      atrasos: puntualidad.disponible ? puntualidad.atrasos : null,
     },
     headcount: areas,
     totalEmpleados,

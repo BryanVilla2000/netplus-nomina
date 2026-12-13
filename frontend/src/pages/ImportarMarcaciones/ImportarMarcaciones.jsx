@@ -23,7 +23,7 @@ export default function ImportarMarcaciones() {
     <>
       <Encabezado
         titulo="Importar marcaciones"
-        subtitulo="Sube el reporte de marcaciones exportado desde Z-BioTime"
+        subtitulo="Sube el reporte de marcaciones exportado desde Z-BioTime (una hoja por empleado)"
       />
       <section className="app__contenido">
         <EstadoCarga importaciones={importaciones} />
@@ -31,7 +31,7 @@ export default function ImportarMarcaciones() {
         <div className="card panel-tarjeta">
           <div className="card-body p-4">
             <ZonaArchivo
-              detalle="Solo .xlsx, máximo 30 MB"
+              detalle="Solo .xlsx con una hoja por empleado, máximo 5 MB"
               archivo={archivo}
               arrastrando={arrastrando}
               setArrastrando={setArrastrando}
@@ -73,6 +73,7 @@ export default function ImportarMarcaciones() {
                   {resultado.errores > 0
                     ? `La importación de «${resultado.nombreArchivo}» terminó, pero algunas filas tuvieron errores.`
                     : `«${resultado.nombreArchivo}» se importó correctamente.`}
+                  {resultado.totalHojas > 0 && ` Se leyeron ${resultado.totalHojas} hojas (una por empleado).`}
                 </div>
               )}
               <div className="row g-3 text-center">

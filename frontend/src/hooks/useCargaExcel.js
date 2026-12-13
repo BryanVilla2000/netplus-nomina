@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { importarArchivo } from '../services/importacionesApi'
 
-const MAX_MB = 30
+const MAX_MB = 5
 export default function useCargaExcel(ruta, alTerminar, deshabilitada = false) {
   const [archivo, setArchivo] = useState(null)
   const [enviando, setEnviando] = useState(false)

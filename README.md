@@ -1,4 +1,4 @@
-# Dashboard de Nómina – NetPlus
+# Dashboard de Nómina – NETTplus
 
 Control de asistencia del personal a partir de las marcaciones del biométrico **Z-BioTime**.
 
@@ -10,56 +10,85 @@ Control de asistencia del personal a partir de las marcaciones del biométrico *
 
 ## Descripción
 
-**Dashboard de Nómina NetPlus** es un sistema web que ayuda al área de Recursos Humanos a controlar la asistencia del personal. Toma los archivos Excel que exporta el biométrico **Z-BioTime**, los importa a una base de datos y calcula automáticamente atrasos, faltas, horas trabajadas y horas extra. Con esos datos arma reportes diarios y por período de corte, y un panel principal con los indicadores más importantes.
+**Dashboard de Nómina NETTplus** es un sistema web que ayuda al área de Recursos Humanos a controlar la asistencia del
+personal. Toma los archivos Excel que exporta el biométrico **Z-BioTime** (marcaciones, permisos y horas extra), los
+guarda en una base de datos y arma con ellos reportes diarios, reportes por período de corte y un panel principal con
+los indicadores más importantes.
 
 ## Objetivo
 
-Reemplazar el cálculo manual de asistencia en hojas de Excel por un sistema que importe las marcaciones, aplique las reglas de la empresa y entregue reportes confiables para Recursos Humanos y Contabilidad.
+Reemplazar el control manual de asistencia en hojas de Excel por un sistema que importe las marcaciones, aplique las
+reglas de la empresa y entregue reportes confiables para Recursos Humanos y Contabilidad.
 
 ## Funcionalidades
 
+Esta sección crece con cada parte del sistema que se termina.
+
 | Área | Qué permite |
 |---|---|
-| **Acceso** | Iniciar sesión con usuario y contraseña, con permisos según el rol. |
-| **Importación** | Cargar los Excel exportados de Z-BioTime: marcaciones, permisos y horas extra, y horarios de turno. |
-| **Bitácora** | Ver el resultado de cada carga: filas leídas, importadas y descartadas. |
-| **Cálculos** | Atrasos, faltas, horas trabajadas y horas extra, según el horario de cada turno. |
-| **Reportes** | Reporte diario, consolidado por período de corte, vacaciones y detalle de marcaciones por empleado. |
-| **Exportación** | Descargar los reportes en Excel. |
-| **Panel principal** | Asistencia, puntualidad, ausentismo, horas extra aprobadas, ranking de atrasos y colaboradores por área. |
-| **Feriados** | Administrar el calendario de feriados, que no generan faltas ni atrasos. |
-| **Avisos** | Mensajes claros ante errores: archivo con columnas inválidas, fallo al guardar, sin datos para el rango, credenciales incorrectas y datos desactualizados. |
+| **Acceso** | Iniciar sesión con usuario y contraseña, con permisos según el rol y bloqueo temporal tras varios intentos fallidos. |
+| **Cuenta** | Menú lateral según los permisos del rol y cambio de contraseña desde Configuración. |
+| **Importar marcaciones** | Cargar el reporte de marcaciones de Z-BioTime, que trae **una hoja por empleado**. Valida cada fila, indica la hoja de cada error, registra a los empleados nuevos y no duplica marcaciones. |
+| **Bitácora** | Ver el resultado de cada carga: filas leídas, importadas, duplicadas y con error. |
+| **Feriados** | Administrar el calendario de feriados nacionales (incluye 2026 y 2027) y sus traslados. |
+| **Permisos y ausencias** | Importar el reporte de permisos de Z-BioTime: vacaciones, permisos médicos, personales y otros, con su estado de aprobación, y verlos en una pantalla aparte filtrando por estado o colaborador. |
+| **Reporte diario** | Asistencia de un día: presentes, permisos, vacaciones, feriados, fines de semana, marcaciones incompletas y posibles faltas, con filtros por departamento y colaborador. Muestra las marcaciones registradas frente a las esperadas (por ejemplo, 2/4). |
+| **Horas extra** | Importar el reporte de horas extra de Z-BioTime con su tipo (suplementaria o extraordinaria) y su estado, y verlas junto a los permisos en "Ver solicitudes". |
+| **Marcaciones por empleado** | Buscar a un colaborador y ver sus marcaciones día por día, con filtro de fechas. |
+| **Vacaciones** | Ver quién está de vacaciones ahora, quién sale pronto y quién ya las tomó. |
+| **Reporte por período** | Base del consolidado por período de corte, visible también para Contabilidad. |
+| **Horarios de turno** | Importar la planificación semanal de horarios desde Excel (una hoja por semana, dos tramos por día o día libre), y consultarla aparte, por semana, agencia y colaborador. Los horarios no se editan en el sistema: siempre vienen del Excel. |
+| **Panel principal** | Resumen del período de corte con gráficos: asistencia y puntualidad frente al período anterior, ausentismo, horas extra (suplementarias y extraordinarias), índice de rotación general y por área, colaboradores con más atrasos, personal por área y alertas (marcaciones incompletas, solicitudes pendientes, menos de 160 horas y atrasos). |
 
 ## Roles
 
 | Rol | Permisos |
 |---|---|
-| **Recursos Humanos / Desarrollo Organizacional** | Acceso completo: importar archivos, administrar feriados, revisar permisos y horas extra, y ver todos los reportes. |
-| **Contabilidad** | Solo consulta el consolidado por período y lo exporta a Excel. |
+| **Recursos Humanos / Desarrollo Organizacional** | Acceso completo: importar archivos, administrar feriados y ver todos los reportes. |
+| **Contabilidad** | Solo consulta el reporte por período. |
 
 ## Reglas de negocio
 
+Se agregan a medida que el sistema las aplica.
+
+- **Zona horaria:** todas las fechas y horas usan la hora de Ecuador (`America/Guayaquil`).
+- **Feriados:** un día feriado no genera faltas. Si el feriado se traslada, cuenta la fecha trasladada.
+- **Permisos:** solo un permiso **aprobado** justifica la ausencia; uno pendiente o rechazado no.
+- **Horas extra:** solo cuentan las **aprobadas**. Se separan en **suplementarias** (50 %: de lunes a viernes, después de la jornada de 8 horas y hasta las 23:59) y **extraordinarias** (100 %: de 00:00 a 06:00, fines de semana y feriados).
 - **Período de corte:** del día 21 de un mes al día 20 del siguiente.
-- **Atrasos:** se calculan contra el horario del turno de cada colaborador (fijo, rotativo o temporal).
-- **Feriados:** un día feriado no genera faltas ni atrasos.
-- **Permisos:** un permiso aprobado no cuenta como falta; uno pendiente sí.
-- **Horas extra:** solo se cuentan las aprobadas y respaldadas por las marcaciones.
-- **Zona horaria:** todos los cálculos usan la hora de Ecuador (`America/Guayaquil`).
+- **Horarios:** cada día tiene hasta **dos tramos** (mañana y tarde, con el almuerzo en medio) o es **libre**. Una semana empieza en lunes. Si se vuelve a importar una semana, los días que cambiaron se reemplazan por lo que trae el archivo.
+- **Atrasos:** se compara la primera marcación del día con la entrada del horario y, si el día tiene las 4 marcaciones, el regreso del almuerzo con la entrada de la tarde. Hay **5 minutos de tolerancia**; pasado ese tiempo se cuenta el atraso completo. Un permiso por horas aprobado ese día lo justifica.
+- **Asistencia y puntualidad:** asistencia = días con marcaciones ÷ días planificados (sin contar los cubiertos por permisos o vacaciones aprobadas). Puntualidad = días sin atrasos ÷ días con marcaciones.
+- **Menos de 160 horas:** al cerrar el período se alerta a quien trabajó menos de 160 horas, o menos de lo planificado si su jornada es más corta (medio tiempo); mientras está abierto se proyecta con lo trabajado más lo que aún tiene planificado.
+- **Rotación de personal:** ((ingresos + salidas) ÷ 2) ÷ personal promedio × 100. Mientras NETTplus define cómo informar las salidas, se deducen de las marcaciones: un **ingreso** es quien marca por primera vez (después de la primera semana con datos) y una **salida** es quien deja de marcar más de una semana sin permisos ni vacaciones aprobadas. Desde su salida, esa persona ya no cuenta como ausente.
+- **Marcaciones:** se esperan **2 por cada tramo** del horario de ese día: 4 en una jornada con almuerzo (entrada, salida al almuerzo, regreso y salida) y 2 en una jornada continua o de medio tiempo. Sin horario cargado: 4 en día laborable y 2 en sábado, domingo o feriado. Un día con menos sale como marcación incompleta en los reportes y en el panel; un día marcado como libre en el horario no cuenta como falta. Si ese día hay horarios cargados y una persona no tiene, se entiende que no estaba trabajando (todavía no entraba o ya salió) y sale como **Sin horario**, no como posible falta.
 
 ## Pantallas del sistema
 
-1. Inicio de sesión
-2. Panel principal
-3. Reporte diario
-4. Reporte por período de corte
-5. Vacaciones
-6. Marcaciones por empleado y detalle de marcaciones
-7. Importar marcaciones
-8. Permisos y horas extra
-9. Horarios de turno
-10. Feriados
+Pantallas terminadas hasta ahora:
 
-El diseño completo, con sus estados de error y de carga, está en el [prototipo de Figma](https://www.figma.com/proto/jNwRc6DI1ZMyOKz4fdVPdn/Nettplus---Dashboard-de-N%C3%B3mina?node-id=2-13&p=f&t=aNenLshZD4AB6bvV-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A13&show-proto-sidebar=1).
+- Inicio de sesión
+- Configuración de la cuenta
+- Importar marcaciones, con su bitácora
+- Feriados
+- Reporte diario
+- Marcaciones por empleado
+- Permisos y horas extra: importar y ver solicitudes
+- Vacaciones
+- Reporte por período
+- Panel principal
+- Horarios de turno: importar y ver horarios
+
+Las pantallas que todavía no están terminadas aparecen en el menú como **"En construcción"**. El diseño completo, con
+sus estados de error y de carga, está en el [prototipo de Figma](https://www.figma.com/proto/jNwRc6DI1ZMyOKz4fdVPdn/Nettplus---Dashboard-de-N%C3%B3mina?node-id=2-13&p=f&t=aNenLshZD4AB6bvV-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A13&show-proto-sidebar=1).
+
+## Próximas funciones
+
+Ya están diseñadas en el prototipo de Figma y se programarán después:
+
+- Consolidado mensual en el formato de Contabilidad y exportación a Excel.
+- Validación de horas extra con los motivos de rechazo de Talento Humano.
+- Rol de jefe de área, con el reporte diario de su equipo.
 
 ## Arquitectura
 
@@ -80,26 +109,212 @@ El diseño completo, con sus estados de error y de carga, está en el [prototipo
 | **Frontend** | React con Vite | Construir las pantallas |
 | | React Router | Navegar entre páginas |
 | | Axios | Comunicar el frontend con el backend |
-| | Bootstrap | Diseño, personalizado con los colores de NetPlus |
-| | Recharts | Gráficos de asistencia y puntualidad |
+| | Bootstrap | Diseño, personalizado con los colores de NETTplus |
+| | Recharts | Gráficos del panel principal |
 | **Backend** | Node.js con Express | Servidor y API |
 | | Multer | Subir el Excel, validando tipo y tamaño |
-| | ExcelJS | Leer el Excel de Z-BioTime y exportar reportes |
-| | Zod | Validar las columnas del archivo y los datos |
+| | ExcelJS | Leer los Excel de Z-BioTime |
+| | Zod | Validar los datos de cada fila y de cada formulario |
 | | bcrypt y JSON Web Token | Contraseñas cifradas, sesiones y permisos por rol |
 | | dotenv y cors | Variables secretas y comunicación con el frontend |
-| | dayjs | Horas, atrasos y fechas con la zona horaria de Ecuador |
-| **Base de datos** | PostgreSQL 18 en Docker | Usuarios, marcaciones, horarios, feriados, permisos, horas extra y bitácora |
+| | dayjs | Fechas y horas con la zona horaria de Ecuador |
+| **Base de datos** | PostgreSQL 18 en Docker | Usuarios, empleados, marcaciones, feriados, permisos, horas extra y bitácora |
 | | pg y Knex | Conexión, importación por lotes con transacciones y migraciones |
 | **Herramientas** | Git y GitHub, VS Code, Postman | Control de versiones, editor y pruebas de la API |
+
+## Modelo de la base de datos
+
+Este es el modelo relacional completo del sistema. Las tablas se crean con migraciones de Knex
+(`backend/migrations/`), que se agregan a medida que se programa cada módulo.
+
+```mermaid
+erDiagram
+    roles ||--o{ usuarios : "tiene"
+    usuarios |o--o{ importaciones : "realiza"
+    departamentos |o--o{ empleados : "agrupa"
+    cargos |o--o{ empleados : "ocupa"
+    importaciones ||--o{ errores_importacion : "registra"
+    empleados ||--o{ marcaciones : "marca"
+    importaciones |o--o{ marcaciones : "carga"
+    empleados ||--o{ permisos : "solicita"
+    tipos_permisos ||--o{ permisos : "clasifica"
+    empleados ||--o{ horas_extra : "solicita"
+    importaciones |o--o{ horas_extra : "carga"
+    empleados ||--o{ horarios : "planifica"
+    importaciones |o--o{ horarios : "carga"
+    empleados ||--o{ asignaciones_turnos : "recibe"
+    turnos ||--o{ asignaciones_turnos : "se asigna"
+    empleados ||--o{ asistencias_diarias : "tiene"
+    turnos |o--o{ asistencias_diarias : "aplica"
+    feriados |o--o{ asistencias_diarias : "marca"
+
+    roles {
+        smallint id PK
+        varchar codigo UK
+        varchar nombre
+    }
+    usuarios {
+        int id PK
+        varchar usuario UK
+        varchar nombre
+        varchar clave_hash
+        smallint rol_id FK
+        boolean activo
+        timestamptz creado_en
+    }
+    departamentos {
+        int id PK
+        varchar codigo UK
+        varchar nombre UK
+        boolean activo
+    }
+    cargos {
+        int id PK
+        varchar codigo UK
+        varchar nombre UK
+        boolean activo
+    }
+    empleados {
+        int id PK
+        varchar codigo_biometrico UK
+        varchar nombres
+        varchar apellidos
+        int departamento_id FK
+        int cargo_id FK
+        boolean activo
+    }
+    importaciones {
+        int id PK
+        varchar tipo "marcaciones, permisos u horas extra"
+        varchar nombre_archivo
+        varchar hash_archivo
+        varchar estado
+        int total_registros
+        int registros_procesados
+        int registros_error
+        int usuario_id FK
+        text observaciones
+        timestamptz creado_en
+    }
+    errores_importacion {
+        int id PK
+        int importacion_id FK
+        int numero_fila
+        varchar tipo
+        text mensaje
+        jsonb datos
+    }
+    marcaciones {
+        int id PK
+        int empleado_id FK
+        int importacion_id FK
+        timestamptz fecha_hora
+        varchar tipo_marcacion
+        varchar tipo_dispositivo
+        varchar fuente_datos
+    }
+    tipos_permisos {
+        int id PK
+        varchar codigo UK
+        varchar nombre
+        boolean activo
+    }
+    permisos {
+        int id PK
+        int empleado_id FK
+        int tipo_permiso_id FK
+        date fecha_inicio
+        date fecha_fin
+        time hora_inicio
+        time hora_fin
+        int minutos_solicitados
+        text motivo
+        varchar estado "pendiente, aprobado o rechazado"
+        varchar aprobador_nombre
+    }
+    horas_extra {
+        int id PK
+        int empleado_id FK
+        int importacion_id FK
+        varchar tipo "suplementaria o extraordinaria"
+        timestamptz inicio
+        timestamptz fin
+        int minutos
+        text razon
+        varchar estado
+        timestamptz solicitada_en
+    }
+    horarios {
+        int id PK
+        int empleado_id FK
+        date fecha
+        varchar agencia
+        boolean libre
+        time entrada_1
+        time salida_1
+        time entrada_2
+        time salida_2
+        int minutos_planificados
+        int importacion_id FK
+    }
+    feriados {
+        int id PK
+        varchar nombre
+        date fecha_original
+        date fecha_trasladada
+        boolean activo
+    }
+    turnos {
+        int id PK
+        varchar codigo UK
+        varchar nombre
+        time hora_entrada
+        time hora_salida
+        int tolerancia_minutos
+        boolean activo
+    }
+    asignaciones_turnos {
+        int id PK
+        int empleado_id FK
+        int turno_id FK
+        date fecha_desde
+        date fecha_hasta
+    }
+    asistencias_diarias {
+        int id PK
+        int empleado_id FK
+        date fecha
+        int turno_id FK
+        int feriado_id FK
+        time primera_entrada
+        time ultima_salida
+        int minutos_trabajados
+        int minutos_atraso
+        int minutos_falta
+        int minutos_extra
+        varchar estado
+    }
+```
+
+| Grupo | Tablas | Para qué |
+|---|---|---|
+| **Acceso** | `roles`, `usuarios` | Quién entra al sistema y con qué permisos |
+| **Personal** | `departamentos`, `cargos`, `empleados` | Colaboradores, identificados por su código del biométrico |
+| **Importación** | `importaciones`, `errores_importacion` | Bitácora de cada carga de Excel y sus errores fila por fila |
+| **Datos de Z-BioTime** | `marcaciones`, `tipos_permisos`, `permisos`, `horas_extra` | Lo que se importa de los reportes del biométrico |
+| **Calendario y asistencia** | `feriados`, `horarios`, `turnos`, `asignaciones_turnos`, `asistencias_diarias` | Feriados, horario planificado de cada colaborador por día y el resumen diario de asistencia |
+
+`empleados` es la tabla central: marcaciones, permisos, horas extra, turnos y asistencia apuntan a un colaborador. `horarios`
+guarda el horario planificado de cada día (se importa del Excel de planificación); `turnos`, `asignaciones_turnos` y
+`asistencias_diarias` se usarán en los módulos de atrasos y consolidado.
 
 ## Estructura del proyecto
 
 ```
-netplus-nomina/
+proyecto-netplus-nomina/
 ├── backend/              # API con Node.js y Express
 │   ├── migrations/       # Tablas de la base de datos (Knex)
-│   ├── seeds/            # Usuarios iniciales y feriados
+│   ├── seeds/            # Datos iniciales
 │   ├── src/
 │   ├── .env.example      # Plantilla de configuración
 │   └── Dockerfile
@@ -114,7 +329,8 @@ netplus-nomina/
 
 ## Cómo ejecutar el proyecto en una computadora nueva
 
-Hay dos formas. **Para presentar o probar el sistema usa la opción A (Docker)**: no hace falta instalar Node.js ni PostgreSQL, y la base de datos se crea sola.
+Hay dos formas. **Para presentar o probar el sistema usa la opción A (Docker)**: no hace falta instalar Node.js ni
+PostgreSQL, y la base de datos se crea sola.
 
 | | Opción A: Docker | Opción B: modo desarrollo |
 |---|---|---|
@@ -138,8 +354,8 @@ Hay dos formas. **Para presentar o probar el sistema usa la opción A (Docker)**
 ### 2. Descargar el proyecto
 
 ```bash
-git clone https://github.com/BryanVilla2000/netplus-nomina.git
-cd netplus-nomina
+git clone https://github.com/BryanVilla2000/proyecto-netplus-nomina.git
+cd proyecto-netplus-nomina
 ```
 
 ### 3. Crear el archivo de configuración
@@ -180,7 +396,7 @@ docker compose up -d --build
 La primera vez tarda unos minutos porque descarga las imágenes y compila la app. Al arrancar, el backend:
 
 1. espera a que la base de datos esté lista,
-2. crea las tablas (`npm run migrate`),
+2. crea o actualiza las tablas (`npm run migrate`),
 3. crea los usuarios y carga los feriados de 2026 y 2027 (`npm run seed`),
 4. levanta la API.
 
@@ -197,7 +413,7 @@ Luego abre **http://localhost:5173** e inicia sesión:
 | `RecursosHumano` | la de `SEED_PASSWORD_RRHH` | Todo el sistema |
 | `contabilidad` | la de `SEED_PASSWORD_CONTABILIDAD` | Solo el reporte por período |
 
-**La base de datos empieza vacía** (solo usuarios y feriados). Para ver datos en los reportes y el panel, entra como `RecursosHumano` y carga los Excel exportados de Z-BioTime en **Importar marcaciones** y en **Permisos y horas extra**.
+**La base de datos empieza sin marcaciones.** Para ver datos en los reportes y el panel, entra como `RecursosHumano` y carga los Excel exportados de Z-BioTime en **Importar marcaciones**, **Permisos y horas extra → Importar** y **Horarios de turno → Importar**.
 
 #### Comandos de uso diario
 
@@ -237,9 +453,11 @@ npm install
 npm run dev          # App en http://localhost:5173
 ```
 
-En este modo el backend se conecta a la base de Docker por `localhost:5433`, como viene en `backend/.env.example` (`DB_HOST=localhost`, `DB_PORT=5433`).
+En este modo el backend se conecta a la base de Docker por `localhost:5433`: en `backend/.env` usa `DB_HOST=localhost`
+y `DB_PORT=5433`.
 
-No se pueden usar las dos opciones a la vez, porque las dos usan los puertos 4000 y 5173. Para pasar de la A a la B: `docker compose stop backend frontend`.
+No se pueden usar las dos opciones a la vez, porque las dos usan los puertos 4000 y 5173. Para pasar de la A a la B:
+`docker compose stop backend frontend`.
 
 ### Problemas comunes
 
@@ -255,7 +473,7 @@ No se pueden usar las dos opciones a la vez, porque las dos usan los puertos 400
 
 ## Identidad de marca
 
-Colores corporativos de NetPlus, según el Manual de Marca 2026:
+Colores corporativos de NETTplus, según el Manual de Marca 2026:
 
 | Color | Código |
 |---|---|
@@ -265,8 +483,8 @@ Colores corporativos de NetPlus, según el Manual de Marca 2026:
 
 ## Integrantes
 
-- Bryan MIchael Villa Camacho
-
----
-
-**NETPLUS** · 
+| Integrante | Responsabilidad |
+|---|---|
+| Johan Wang | Seguridad, menú y panel principal |
+| Bryan Michael Villa Camacho | Estructura del proyecto, Docker e importación de datos desde Z-BioTime |
+| Eimer Armijos | Feriados, reportes y vacaciones |

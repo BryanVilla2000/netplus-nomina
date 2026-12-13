@@ -39,4 +39,4 @@ const esquemaFeriado = z
     }
   );
 
-module.exports = { esquemaFeriado };
+module.exports = { esquemaFeriado, fecha };

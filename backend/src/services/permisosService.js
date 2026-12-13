@@ -1,3 +1,5 @@
+const db = require('../config/db');
+
 
 async function obtenerEmpleado(trx, datos) {
   const empleadoId = String(datos.empleadoId ?? '').trim();
@@ -167,6 +169,49 @@ async function registrarPermiso(trx, datos, usuarioId) {
   };
 }
 
+// todas las solicitudes de permiso con su colaborador, la más reciente primero
+async function listarPermisos() {
+  const filas = await db('permisos as p')
+    .join('tipos_permisos as t', 't.id', 'p.tipo_permiso_id')
+    .join('empleados as e', 'e.id', 'p.empleado_id')
+    .leftJoin('departamentos as d', 'd.id', 'e.departamento_id')
+    .select(
+      'p.id',
+      'e.codigo_biometrico',
+      'e.nombres',
+      'e.apellidos',
+      'd.nombre as departamento',
+      't.nombre as tipo',
+      db.raw("to_char(p.fecha_inicio, 'YYYY-MM-DD') as fecha_inicio"),
+      db.raw("to_char(p.fecha_fin, 'YYYY-MM-DD') as fecha_fin"),
+      db.raw("to_char(p.hora_inicio, 'HH24:MI') as hora_inicio"),
+      db.raw("to_char(p.hora_fin, 'HH24:MI') as hora_fin"),
+      'p.minutos_solicitados',
+      'p.motivo',
+      'p.estado',
+      'p.aprobador_nombre'
+    )
+    .orderBy('p.fecha_inicio', 'desc')
+    .orderBy('p.id', 'desc');
+
+  return filas.map((f) => ({
+    id: f.id,
+    codigo: f.codigo_biometrico,
+    empleado: [f.nombres, f.apellidos].filter(Boolean).join(' '),
+    departamento: f.departamento,
+    tipo: f.tipo,
+    fechaInicio: f.fecha_inicio,
+    fechaFin: f.fecha_fin,
+    horaInicio: f.hora_inicio,
+    horaFin: f.hora_fin,
+    minutos: f.minutos_solicitados,
+    motivo: f.motivo,
+    estado: f.estado,
+    aprobador: f.aprobador_nombre,
+  }));
+}
+
 module.exports = {
   registrarPermiso,
+  listarPermisos,
 };

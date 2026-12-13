@@ -34,3 +34,31 @@ export function diaCorto(texto) {
     })
     .replace(/\./g, '')
 }
+
+// 2400 → "40 h", 2430 → "40 h 30"
+export function horasCortas(minutos) {
+  const resto = minutos % 60
+  return `${Math.floor(minutos / 60)} h${resto ? ` ${String(resto).padStart(2, '0')}` : ''}`
+}
+
+// "lun, 07 dic" (sin año)
+export function diaSinAnio(texto) {
+  return new Date(`${texto}T00:00:00Z`)
+    .toLocaleDateString('es-EC', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'UTC' })
+    .replace(/\./g, '')
+}
+
+const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+  'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+// "7 al 13 de diciembre de 2026", "30 de noviembre al 6 de diciembre de 2026"
+// o "28 de diciembre de 2026 al 3 de enero de 2027"
+export function rangoDeFechas(desde, hasta) {
+  const [a1, m1, d1] = desde.split('-').map(Number)
+  const [a2, m2, d2] = hasta.split('-').map(Number)
+  const fin = `${d2} de ${MESES_LARGOS[m2 - 1]} de ${a2}`
+
+  if (a1 !== a2) return `${d1} de ${MESES_LARGOS[m1 - 1]} de ${a1} al ${fin}`
+  if (m1 !== m2) return `${d1} de ${MESES_LARGOS[m1 - 1]} al ${fin}`
+  return `${d1} al ${fin}`
+}

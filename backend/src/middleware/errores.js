@@ -29,7 +29,7 @@ function manejadorErrores(err, req, res, next) {
     const erroresMulter = {
       LIMIT_FILE_SIZE: {
         estado: 413,
-        mensaje: 'El archivo supera el límite permitido de 30 MB',
+        mensaje: 'El archivo supera el límite permitido de 5 MB',
         codigo: 'ARCHIVO_GRANDE',
       },
       LIMIT_FILE_COUNT: {

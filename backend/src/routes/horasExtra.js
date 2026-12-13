@@ -1,6 +1,6 @@
 const express = require('express');
 
-const { importarHorasExtra } = require('../controllers/horasExtraController');
+const { importarHorasExtra, listar } = require('../controllers/horasExtraController');
 
 const { requiereSesion, requierePermiso } = require('../middleware/auth');
 
@@ -15,5 +15,7 @@ router.post(
   validarArchivo,
   importarHorasExtra
 );
+
+router.get('/', requiereSesion, requierePermiso('ver_panel'), listar);
 
 module.exports = router;

@@ -1,4 +1,7 @@
-const { esquemaMarcacion } = require('../validators/marcacionesValidator');
+const {
+    esquemaMarcacion,
+    TIPOS_MARCACION,
+} = require('../validators/marcacionesValidator');
 
 function obtenerValor(valor) {
     if (valor === null || valor === undefined) return '';
@@ -119,6 +122,22 @@ function normalizarHora(valor) {
     ].join(':');
 }
 
+// si no es entrada o salida la fila se va a la bitácora como error
+function normalizarTipoMarcacion(valor) {
+    const texto = normalizarTexto(valor);
+    const tipo = TIPOS_MARCACION.find(
+        (t) => t.toLowerCase() === texto.toLowerCase()
+    );
+
+    if (!tipo) {
+        throw new Error(
+            `Tipo de marcación inválido: "${texto}" (debe ser Entrada o Salida)`
+        );
+    }
+
+    return tipo;
+}
+
 function normalizarMarcacion(datos) {
     const fecha = normalizarFecha(datos.Fecha);
     const hora = normalizarHora(datos.Hora);
@@ -141,7 +160,7 @@ function normalizarMarcacion(datos) {
         fecha,
         hora,
         fechaHora: `${fecha} ${hora}`,
-        tipoMarcacion: normalizarTexto(datos['Tipo de Marcación']),
+        tipoMarcacion: normalizarTipoMarcacion(datos['Tipo de Marcación']),
         tipo: normalizarTexto(datos.Tipo),
         fuenteDatos: normalizarTexto(datos['Fuente de Datos']),
         datosOriginales: datos,
@@ -152,4 +171,5 @@ function normalizarMarcacion(datos) {
 
 module.exports = {
     normalizarMarcacion,
+    normalizarFecha,
 };

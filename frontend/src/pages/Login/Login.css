@@ -146,7 +146,7 @@
   color: rgba(255, 255, 255, 0.65);
 }
 
-/* ---------- Tarjeta de acceso (derecha) ---------- */
+/* tarjeta de acceso */
 .login__tarjeta {
   --bs-card-bg: var(--color-blanco);
   --bs-card-border-radius: 20px;
@@ -236,7 +236,7 @@
   color: var(--color-azul);
 }
 
-/* ---------- Botón de ingresar ---------- */
+/* botón ingresar */
 .login__boton {
   gap: 10px;
 }

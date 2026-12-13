@@ -36,7 +36,7 @@ const validarArchivo = multer({
   storage: almacenamiento,
   fileFilter: filtroArchivo,
   limits: {
-    fileSize: 30 * 1024 * 1024,
+    fileSize: 5 * 1024 * 1024, // los reportes de Z-BioTime pesan menos de 1 MB
     files: 1,
   },
 }).single('archivo');

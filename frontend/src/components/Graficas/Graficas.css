@@ -1,0 +1,28 @@
+.gr-barra {
+  width: 100%;
+  background: #e9ecf5;
+}
+
+.gr-tooltip {
+  padding: 6px 10px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: var(--color-blanco);
+  box-shadow: 0 4px 12px rgba(27, 36, 64, 0.12);
+  font-size: 12px;
+  color: var(--color-texto);
+  max-width: 200px;
+  white-space: normal;
+}
+
+.gr-tooltip div + div {
+  margin-top: 2px;
+}
+
+.gr-tooltip i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+}

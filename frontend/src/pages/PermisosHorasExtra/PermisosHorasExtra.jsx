@@ -42,7 +42,7 @@ export default function PermisosHorasExtra() {
   )
 }
 
-function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
+export function TarjetaCarga({ titulo, ayuda, ruta, alTerminar, deshabilitada }) {
   const {
     archivo,
     enviando,

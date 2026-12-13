@@ -12,10 +12,22 @@ export const MENU = [
   },
   { etiqueta: 'Importar marcaciones', titulo: 'Importar marcaciones',
      ruta: '/importar/marcaciones', permiso: 'importar' },
-  { etiqueta: 'Permisos y horas extra', titulo: 'Permisos y horas extra',
-     ruta: '/importar/permisos', permiso: 'importar' },
-  { etiqueta: 'Horarios de turno', titulo: 'Horarios de turno',
-     ruta: '/horarios', permiso: 'configurar' },
+  {
+    clave: 'solicitudes',
+    etiqueta: 'Permisos y horas extra',
+    hijos: [
+      { etiqueta: 'Importar', titulo: 'Importar permisos y horas extra', ruta: '/importar/permisos', permiso: 'importar' },
+      { etiqueta: 'Ver solicitudes', titulo: 'Permisos y horas extra', ruta: '/solicitudes', permiso: 'ver_panel' },
+    ],
+  },
+  {
+    clave: 'horarios',
+    etiqueta: 'Horarios de turno',
+    hijos: [
+      { etiqueta: 'Importar', titulo: 'Importar horarios', ruta: '/importar/horarios', permiso: 'importar' },
+      { etiqueta: 'Ver horarios', titulo: 'Horarios de turno', ruta: '/horarios', permiso: 'ver_panel' },
+    ],
+  },
   { etiqueta: 'Feriados', titulo: 'Feriados',
      ruta: '/feriados', permiso: 'configurar' },
 ]
@@ -31,9 +43,20 @@ export function filtrarMenu(menu, puede) {
     .filter((item) => (item.hijos ? item.hijos.length > 0 : puede(item.permiso)))
 }
 
-const IMPLEMENTADAS = ['/', '/consolidado', '/importar/marcaciones',
-   '/reportes/diario', '/importar/permisos','/feriados','/reportes/vacaciones',
-  '/reportes/empleados']
+// las que no estén aquí salen como "En construcción"
+const IMPLEMENTADAS = [
+  '/importar/marcaciones',
+  '/feriados',
+  '/horarios',
+  '/importar/horarios',
+  '/solicitudes',
+  '/reportes/diario',
+  '/reportes/empleados',
+  '/importar/permisos',
+  '/reportes/vacaciones',
+  '/consolidado',
+  '/',
+]
 export const RUTAS_PENDIENTES = MENU.flatMap((item) => item.hijos ?? [item]).filter(
   (item) => !IMPLEMENTADAS.includes(item.ruta),
 )
