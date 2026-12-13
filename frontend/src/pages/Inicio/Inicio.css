@@ -144,12 +144,6 @@
     color: var(--color-suave);
 }
 
-.in-anillo {
-    flex: 0 0 96px;
-    height: 96px;
-    border: 14px solid #e9ecf5;
-    border-radius: 50%;
-}
 
 .in-atencion {
     display: grid;
@@ -265,4 +259,145 @@ a.in-item:focus-visible {
 
 .in-areas li span {
     flex: 1;
+}
+.in-diferencia {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.in-diferencia.bien {
+    background: #e8f5e1;
+    color: #3d7a1c;
+}
+
+.in-diferencia.mal {
+    background: var(--color-error-fondo);
+    color: var(--color-error);
+}
+
+.in-diferencia.neutro {
+    background: #e9ecf5;
+    color: var(--color-suave);
+}
+
+.in-numero.rojo {
+    background: var(--color-error);
+}
+
+.in-insignia {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eef1f9;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-azul);
+    white-space: nowrap;
+}
+
+.in-subtitulo {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-texto);
+}
+
+.in-valor--grande {
+    font-size: 40px;
+}
+
+.in-resumen {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f4f6fb;
+    font-size: 13px;
+}
+
+.in-resumen div {
+    display: flex;
+    justify-content: space-between;
+}
+
+.in-resumen dt {
+    font-weight: 400;
+    color: var(--color-texto);
+}
+
+.in-resumen dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--color-azul);
+}
+
+
+.in-lista,
+.in-ranking {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.in-lista-fila {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.in-lista-nombre {
+    color: var(--color-texto);
+    font-weight: 500;
+}
+
+.in-lista .in-lista-nombre {
+    text-transform: capitalize;
+}
+
+.in-lista-detalle {
+    flex: 1;
+    font-size: 11px;
+    color: var(--color-suave);
+}
+
+.in-ranking .in-lista-nombre {
+    flex: 1;
+}
+
+.in-lista-fila strong {
+    color: var(--color-azul);
+    white-space: nowrap;
+}
+
+.in-ranking li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.in-puesto {
+    flex: 0 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border-radius: 50%;
+    background: #eef1f9;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-azul);
+}
+
+.in-puesto.primero {
+    background: var(--color-amarillo);
+    color: var(--color-texto);
 }

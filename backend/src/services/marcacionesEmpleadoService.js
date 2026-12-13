@@ -1,5 +1,6 @@
 const db = require('../config/db');
 const ErrorNegocio = require('../utils/ErrorNegocio');
+const marcacionesEsperadas = require('../utils/marcacionesEsperadas');
 
 const DIAS_POR_PAGINA = 15;
 
@@ -55,9 +56,25 @@ function minutosTrabajados(marcaciones) {
   return Math.round(segundos / 60);
 }
 
-function estadoDelDia(cantidad) {
-  if (cantidad % 2 !== 0) return 'incompleta';
-  return cantidad >= 4 ? 'completa' : 'parcial';
+// el día está completo si las marcaciones van en parejas y llegan a las esperadas por su horario
+function estadoDelDia(cantidad, esperadas) {
+  return cantidad % 2 === 0 && cantidad >= esperadas ? 'completa' : 'incompleta';
+}
+
+function esFinDeSemana(fecha) {
+  const dia = new Date(`${fecha}T00:00:00Z`).getUTCDay();
+  return dia === 0 || dia === 6;
+}
+
+async function feriadosEntre(fechas) {
+  if (fechas.length === 0) return new Set();
+
+  const filas = await db('feriados')
+    .where('activo', true)
+    .whereRaw('coalesce(fecha_trasladada, fecha_original) = any(?::date[])', [fechas])
+    .select(db.raw("to_char(coalesce(fecha_trasladada, fecha_original), 'YYYY-MM-DD') as fecha"));
+
+  return new Set(filas.map((f) => f.fecha));
 }
 
 async function marcacionesDeEmpleado(id, { desde, hasta, pagina }) {
@@ -100,6 +117,18 @@ async function marcacionesDeEmpleado(id, { desde, hasta, pagina }) {
         .orderBy('fecha_hora')
     : [];
 
+  const feriados = await feriadosEntre(fechas);
+  const horarios = new Map(
+    fechas.length
+      ? (
+          await db('horarios')
+            .where({ empleado_id: id })
+            .whereIn('fecha', fechas)
+            .select(db.raw("to_char(fecha, 'YYYY-MM-DD') as fecha"), 'libre', 'entrada_1', 'entrada_2')
+        ).map((h) => [h.fecha, h])
+      : []
+  );
+
   const dias = fechas.map((fecha) => {
     const delDia = filas
       .filter((f) => f.fecha === fecha)
@@ -114,7 +143,10 @@ async function marcacionesDeEmpleado(id, { desde, hasta, pagina }) {
       fecha,
       marcaciones: delDia.map(({ hora, tipo, fuente }) => ({ hora, tipo, fuente })),
       minutosTrabajados: minutosTrabajados(delDia),
-      estado: estadoDelDia(delDia.length),
+      estado: estadoDelDia(
+        delDia.length,
+        marcacionesEsperadas(horarios.get(fecha), !esFinDeSemana(fecha) && !feriados.has(fecha))
+      ),
     };
   });
 

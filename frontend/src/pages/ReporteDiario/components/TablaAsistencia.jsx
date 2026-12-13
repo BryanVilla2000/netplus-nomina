@@ -11,6 +11,8 @@ const estados = {
   permiso: { texto: 'Permiso aprobado', clase: 'rd-estado--permiso' },
   feriado: { texto: 'Feriado', clase: 'rd-estado--dia' },
   fin_semana: { texto: 'Fin de semana', clase: 'rd-estado--dia' },
+  libre: { texto: 'Día libre', clase: 'rd-estado--dia' },
+  sin_horario: { texto: 'Sin horario', clase: 'rd-estado--dia' },
 }
 
 export default function TablaAsistencia({ cargando, error, sinDatos, ultima, filas, irA }) {
@@ -31,6 +33,7 @@ export default function TablaAsistencia({ cargando, error, sinDatos, ultima, fil
                 <th>Departamento</th>
                 <th>Entrada</th>
                 <th>Salida</th>
+                <th>Marcaciones</th>
                 <th>Horas trabajadas</th>
                 <th>Estado</th>
               </tr>
@@ -38,14 +41,14 @@ export default function TablaAsistencia({ cargando, error, sinDatos, ultima, fil
             <tbody>
               {cargando && (
                 <tr>
-                  <td colSpan={6} className="text-center text-secondary py-4">
+                  <td colSpan={7} className="text-center text-secondary py-4">
                     Cargando...
                   </td>
                 </tr>
               )}
               {!cargando && !error && sinDatos && (
                 <tr>
-                  <td colSpan={6} className="text-center text-secondary py-4">
+                  <td colSpan={7} className="text-center text-secondary py-4">
                     {ultima
                       ? 'No hay marcaciones importadas para esta fecha.'
                       : 'Aún no hay marcaciones importadas.'}
@@ -65,7 +68,7 @@ export default function TablaAsistencia({ cargando, error, sinDatos, ultima, fil
               )}
               {!cargando && !error && !sinDatos && filas.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center text-secondary py-4">
+                  <td colSpan={7} className="text-center text-secondary py-4">
                     Ningún colaborador coincide con los filtros.
                   </td>
                 </tr>
@@ -83,6 +86,9 @@ export default function TablaAsistencia({ cargando, error, sinDatos, ultima, fil
                       <td>{fila.departamento ?? '—'}</td>
                       <td>{fila.entrada ?? '—'}</td>
                       <td>{fila.salida ?? (fila.estado === 'incompleta' ? 'sin salida' : '—')}</td>
+                      <td className={fila.estado === 'incompleta' ? 'text-danger fw-semibold' : undefined}>
+                        {fila.marcaciones}/{fila.esperadas}
+                      </td>
                       <td>{horasYMinutos(fila.minutosTrabajados)}</td>
                       <td>
                         <span
