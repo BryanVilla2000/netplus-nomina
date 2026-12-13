@@ -1,3 +1,5 @@
+const db = require('../config/db');
+
 async function obtenerEmpleado(trx, datos) {
   const existente = await trx('empleados')
     .where({ codigo_biometrico: datos.empleadoId })
@@ -68,4 +70,41 @@ async function registrarHoraExtra(trx, datos, importacionId) {
   return { accion: 'nuevo', horaExtraId: nuevo.id };
 }
 
-module.exports = { registrarHoraExtra };
+// todas las solicitudes de horas extra con su colaborador, la más reciente primero
+async function listarHorasExtra() {
+  const filas = await db('horas_extra as h')
+    .join('empleados as e', 'e.id', 'h.empleado_id')
+    .leftJoin('departamentos as d', 'd.id', 'e.departamento_id')
+    .select(
+      'h.id',
+      'e.codigo_biometrico',
+      'e.nombres',
+      'e.apellidos',
+      'd.nombre as departamento',
+      'h.tipo',
+      db.raw("to_char(h.inicio, 'YYYY-MM-DD') as fecha"),
+      db.raw("to_char(h.inicio, 'HH24:MI') as hora_inicio"),
+      db.raw("to_char(h.fin, 'HH24:MI') as hora_fin"),
+      'h.minutos',
+      'h.razon',
+      'h.estado'
+    )
+    .orderBy('h.inicio', 'desc')
+    .orderBy('h.id', 'desc');
+
+  return filas.map((f) => ({
+    id: f.id,
+    codigo: f.codigo_biometrico,
+    empleado: [f.nombres, f.apellidos].filter(Boolean).join(' '),
+    departamento: f.departamento,
+    tipo: f.tipo,
+    fecha: f.fecha,
+    horaInicio: f.hora_inicio,
+    horaFin: f.hora_fin,
+    minutos: f.minutos,
+    razon: f.razon,
+    estado: f.estado,
+  }));
+}
+
+module.exports = { registrarHoraExtra, listarHorasExtra };
