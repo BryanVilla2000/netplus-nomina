@@ -6,6 +6,6 @@ const { requiereSesion, requierePermiso } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/', requiereSesion, requierePermiso('ver_consolidado'), listar);
+router.get('/', requiereSesion, requierePermiso('ver_panel'), listar);
 
 module.exports = router;
