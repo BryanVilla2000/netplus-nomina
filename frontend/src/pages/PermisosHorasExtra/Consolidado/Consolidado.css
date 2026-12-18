@@ -1,0 +1,75 @@
+.co-exportar {
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  font-weight: 600;
+}
+
+.co-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.co-dato {
+  display: grid;
+  gap: 2px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  background: var(--color-blanco);
+}
+
+.co-dato span {
+  font-size: 0.75rem;
+  color: var(--color-suave);
+}
+
+.co-dato b {
+  font-size: 1.15rem;
+  color: var(--color-azul);
+}
+
+.co-dato.alerta b { color: var(--color-error); }
+
+.co-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.co-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.co-check .form-check-input { margin: 0; }
+
+.co-buscar { max-width: 320px; }
+
+.co-tabla th {
+  background: #f1f1f8;
+  color: #6b6b8a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.co-tabla td { font-size: 0.9rem; }
+.co-nombre { font-weight: 600; white-space: nowrap; }
+.co-obs { color: var(--color-error); min-width: 260px; }
+.co-vacio { text-align: center; color: #6b6b8a; padding: 1.5rem 1rem !important; }
+
+.co-nota {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-suave);
+}

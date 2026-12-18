@@ -11,6 +11,7 @@ const horasExtraRutas = require('./routes/horasExtra');
 const vacacionesRutas = require('./routes/vacaciones');
 const panelRutas = require('./routes/panel');
 const horariosRutas = require('./routes/horarios');
+const consolidadoRutas = require('./routes/consolidado');
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use('/api/horas-extra', horasExtraRutas);
 app.use('/api/vacaciones', vacacionesRutas);
 app.use('/api/panel', panelRutas);
 app.use('/api/horarios', horariosRutas);
+app.use('/api/consolidado', consolidadoRutas);
 
 app.use(noEncontrado);
 app.use(manejadorErrores);
