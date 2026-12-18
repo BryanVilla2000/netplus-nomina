@@ -62,3 +62,26 @@ export function rangoDeFechas(desde, hasta) {
   if (m1 !== m2) return `${d1} de ${MESES_LARGOS[m1 - 1]} al ${fin}`
   return `${d1} al ${fin}`
 }
+
+export const ZONA = 'America/Guayaquil'
+
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+
+export function diaGuayaquil(fecha) {
+  return new Date(fecha).toLocaleDateString('en-CA', { timeZone: ZONA })
+}
+
+export function sumarMeses(mes, cantidad) {
+  const [anio, numero] = mes.split('-').map(Number)
+  const indice = anio * 12 + (numero - 1) + cantidad
+  return `${Math.floor(indice / 12)}-${String((indice % 12) + 1).padStart(2, '0')}`
+}
+
+export function fechaCorta(texto, conAnio) {
+  const [anio, mes, dia] = texto.split('-')
+  return `${dia} ${MESES_CORTOS[Number(mes) - 1]}${conAnio ? ` ${anio}` : ''}`
+}
+
+export function etiquetaPeriodo(mes) {
+  return `${fechaCorta(`${sumarMeses(mes, -1)}-21`, false)} – ${fechaCorta(`${mes}-20`, true)}`
+}
