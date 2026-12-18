@@ -36,7 +36,7 @@ Esta sección crece con cada parte del sistema que se termina.
 | **Horas extra** | Importar el reporte de horas extra de Z-BioTime con su tipo (suplementaria o extraordinaria) y su estado, y verlas junto a los permisos en "Ver solicitudes". |
 | **Marcaciones por empleado** | Buscar a un colaborador y ver sus marcaciones día por día, con filtro de fechas. |
 | **Vacaciones** | Ver quién está de vacaciones ahora, quién sale pronto y quién ya las tomó. |
-| **Reporte por período** | Base del consolidado por período de corte, visible también para Contabilidad. |
+| **Reporte por período** | Consolidado por colaborador del período de corte en el formato de Contabilidad: horas suplementarias y extraordinarias aprobadas, horas de ausentismo aprobadas, días de vacaciones y observaciones (días a descontar y permisos sin aprobar). Se exporta a Excel con el mismo formato que usa Contabilidad. Lo ven RR.HH. y Contabilidad. |
 | **Horarios de turno** | Importar la planificación semanal de horarios desde Excel (una hoja por semana, dos tramos por día o día libre), y consultarla aparte, por semana, agencia y colaborador. Los horarios no se editan en el sistema: siempre vienen del Excel. |
 | **Panel principal** | Resumen del período de corte con gráficos: asistencia y puntualidad frente al período anterior, ausentismo, horas extra (suplementarias y extraordinarias), índice de rotación general y por área, colaboradores con más atrasos, personal por área y alertas (marcaciones incompletas, solicitudes pendientes, menos de 160 horas y atrasos). |
 
@@ -62,6 +62,7 @@ Se agregan a medida que el sistema las aplica.
 - **Menos de 160 horas:** al cerrar el período se alerta a quien trabajó menos de 160 horas, o menos de lo planificado si su jornada es más corta (medio tiempo); mientras está abierto se proyecta con lo trabajado más lo que aún tiene planificado.
 - **Rotación de personal:** ((ingresos + salidas) ÷ 2) ÷ personal promedio × 100. Mientras NETTplus define cómo informar las salidas, se deducen de las marcaciones: un **ingreso** es quien marca por primera vez (después de la primera semana con datos) y una **salida** es quien deja de marcar más de una semana sin permisos ni vacaciones aprobadas. Desde su salida, esa persona ya no cuenta como ausente.
 - **Marcaciones:** se esperan **2 por cada tramo** del horario de ese día: 4 en una jornada con almuerzo (entrada, salida al almuerzo, regreso y salida) y 2 en una jornada continua o de medio tiempo. Sin horario cargado: 4 en día laborable y 2 en sábado, domingo o feriado. Un día con menos sale como marcación incompleta en los reportes y en el panel; un día marcado como libre en el horario no cuenta como falta. Si ese día hay horarios cargados y una persona no tiene, se entiende que no estaba trabajando (todavía no entraba o ya salió) y sale como **Sin horario**, no como posible falta.
+- **Consolidado por período:** solo suma horas extra y permisos **aprobados**. El ausentismo se informa en **horas y minutos** (8 h por día laborable, o los minutos del permiso por horas, hasta 8 h); las vacaciones, en días laborables. Un **día a descontar** es un día que la persona debía trabajar según su horario (sin horarios cargados, de lunes a viernes que no sea feriado), sin marcaciones y sin permiso aprobado; solo se cuenta entre su primera marcación y su salida, y hasta el último día con marcaciones cargadas. Los permisos pendientes o rechazados salen en Observaciones.
 
 ## Pantallas del sistema
 
@@ -86,7 +87,6 @@ sus estados de error y de carga, está en el [prototipo de Figma](https://www.fi
 
 Ya están diseñadas en el prototipo de Figma y se programarán después:
 
-- Consolidado mensual en el formato de Contabilidad y exportación a Excel.
 - Validación de horas extra con los motivos de rechazo de Talento Humano.
 - Rol de jefe de área, con el reporte diario de su equipo.
 
